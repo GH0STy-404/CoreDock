@@ -1,12 +1,10 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, CheckCircle2, ArrowRight } from 'lucide-react';
 import { getPrinterById } from '../services/products';
 import { ProductRecord } from '../types/printer';
 import { getDownloadsForPrinter } from '../services/downloads';
 import { Download as DownloadType } from '../types/download';
-import { useAppMotion } from '../providers/MotionProvider';
 import SEO from '../components/SEO';
 import { Button } from '../components/ui/Button';
 import { TechBadge } from '../components/ui/TechBadge';
@@ -22,8 +20,6 @@ export const ProductDetail: React.FC = () => {
   const [product, setProduct] = useState<ProductRecord | null>(null);
   const [downloads, setDownloads] = useState<DownloadType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeImage, setActiveImage] = useState<string>('');
-  const { activeAnimations } = useAppMotion();
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -32,7 +28,6 @@ export const ProductDetail: React.FC = () => {
         const record = await getPrinterById(targetId);
         setProduct(record);
         if (record) {
-          setActiveImage(record.heroMedia.posterImage);
           const files = await getDownloadsForPrinter(record.id);
           setDownloads(files);
         }
@@ -73,10 +68,6 @@ export const ProductDetail: React.FC = () => {
       </div>
     );
   }
-
-  const galleryImages = [product.heroMedia.posterImage, product.heroMedia.detailImage].filter(
-    (img): img is string => Boolean(img)
-  );
 
   const specRows = [
     { label: 'Technology', value: product.specs.technology },
@@ -127,8 +118,8 @@ export const ProductDetail: React.FC = () => {
           </p>
 
           {/* Verified Key Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-border-primary/60">
-            <MetricCard label="Build Volume" value="300×300×350" unit="mm" />
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border-primary/60">
+            <MetricCard label="Build Volume" value="300 × 300 × 350" unit="mm" />
             <MetricCard label="Nozzle Max" value="300°C" accent />
             <MetricCard label="Bed Max" value="100°C" />
             <MetricCard label="Kinematics" value="CoreXY" accent />
@@ -147,71 +138,19 @@ export const ProductDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Product Gallery */}
-        <div className="lg:col-span-6 space-y-3">
-          <div className="aspect-[3/2] rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden flex items-center justify-center">
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeImage || product.heroMedia.posterImage}
-                src={activeImage || product.heroMedia.posterImage}
-                alt={`${product.name} studio view`}
-                initial={activeAnimations ? { opacity: 0, scale: 0.99 } : false}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={activeAnimations ? { opacity: 0 } : undefined}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="w-full h-full object-contain p-3"
-              />
-            </AnimatePresence>
-          </div>
-
-          {galleryImages.length > 1 && (
-            <div className="flex gap-3">
-              {galleryImages.map((imgUrl, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveImage(imgUrl)}
-                  className={`w-24 h-16 rounded border overflow-hidden bg-bg-surface/50 cursor-pointer transition-colors ${
-                    activeImage === imgUrl
-                      ? 'border-brand-primary'
-                      : 'border-border-primary hover:border-text-secondary'
-                  }`}
-                >
-                  <img
-                    src={imgUrl}
-                    alt={`${product.name} angle ${idx + 1}`}
-                    className="w-full h-full object-cover object-center"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 2. INTERACTIVE 3D VIEWER */}
-      {product.glbUrl && (
-        <MotionSection className="space-y-6 pt-10 border-t border-border-primary/60">
-          <div>
-            <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
-              3D CAD Model
-            </span>
-            <h2 className="font-outfit text-2xl font-bold text-text-primary">
-              Inspect {product.name} in 3D
-            </h2>
-          </div>
-
-          <Suspense fallback={<Skeleton height={420} className="w-full" />}>
+        {/* Interactive 3D Product Frame */}
+        <div className="lg:col-span-6">
+          <Suspense fallback={<Skeleton height={400} className="w-full" />}>
             <ModelViewer3D
-              glbUrl={product.glbUrl}
+              glbUrl={product.glbUrl || '/models/apex-300.glb'}
               posterImage={product.heroMedia.posterImage}
               alt={`${product.name} interactive 3D viewer`}
             />
           </Suspense>
-        </MotionSection>
-      )}
+        </div>
+      </section>
 
-      {/* 3. CONFIRMED HARDWARE FEATURES & TARGET MATERIALS */}
+      {/* 2. CONFIRMED HARDWARE FEATURES & TARGET MATERIALS */}
       <MotionSection className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 border-t border-border-primary/60">
         <div className="lg:col-span-7 space-y-4">
           <h2 className="font-outfit text-xl font-bold text-text-primary">

@@ -27,10 +27,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       <div className="text-[10px] font-outfit uppercase tracking-wider text-text-secondary">
         {label}
       </div>
-      <div className="mt-1 flex items-baseline gap-0.5">
+      <div className="mt-1 flex flex-wrap items-baseline gap-1 min-w-0">
         <span
           className={cn(
-            'font-outfit text-xl md:text-2xl font-bold tracking-tight',
+            'font-outfit text-base sm:text-lg lg:text-xl font-bold tracking-tight leading-tight',
             accent ? 'text-brand-primary' : 'text-text-primary'
           )}
         >

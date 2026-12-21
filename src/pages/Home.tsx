@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Layers, Cpu, Wrench } from 'lucide-react';
@@ -14,6 +14,9 @@ import TechBadge from '../components/ui/TechBadge';
 import GlassCard from '../components/ui/GlassCard';
 import InteractiveDiagram from '../components/InteractiveDiagram';
 import { MotionSection } from '../components/ui/MotionSection';
+import { Skeleton } from '../components/ui/Skeleton';
+
+const ModelViewer3D = React.lazy(() => import('../components/ModelViewer3D'));
 
 export const Home: React.FC = () => {
   const apex300 = PRODUCTS_DATA[0];
@@ -99,31 +102,21 @@ export const Home: React.FC = () => {
             </motion.div>
           </motion.div>
 
-          {/* Right: Featured Product Render */}
+          {/* Right: Featured 3D Product Render */}
           <motion.div
             variants={fadeInUp(0.55, 0.15, 20)}
             initial={activeAnimations ? 'hidden' : false}
             animate="visible"
             className="lg:col-span-7"
           >
-            <div className="relative rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden shadow-orange-glow">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70">
-                <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
-                  <span>Introducing APEX 300 — First Release</span>
-                </span>
-                <span className="text-[10px] font-mono text-brand-primary uppercase">
-                  Industrial CoreXY
-                </span>
-              </div>
-              <div className="aspect-[4/3] bg-bg-base/50 flex items-center justify-center overflow-hidden">
-                <img
-                  src={apex300.heroMedia.posterImage}
-                  alt="CoreDock Lab APEX 300 Industrial CoreXY 3D Printer"
-                  className="w-full h-full object-contain p-4 transition-transform duration-700 hover:scale-[1.02]"
-                />
-              </div>
-            </div>
+            <Suspense fallback={<Skeleton height={380} className="w-full" />}>
+              <ModelViewer3D
+                glbUrl={apex300.glbUrl || '/models/apex-300.glb'}
+                posterImage={apex300.heroMedia.posterImage}
+                alt="CoreDock Lab APEX 300 Industrial CoreXY 3D Printer"
+                viewportClassName="h-[300px] sm:h-[380px]"
+              />
+            </Suspense>
           </motion.div>
         </div>
       </section>
