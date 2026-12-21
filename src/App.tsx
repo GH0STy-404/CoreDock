@@ -1,8 +1,10 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import RootLayout from './layouts/RootLayout';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Skeleton } from './components/ui/Skeleton';
+import { useAppMotion } from './providers/MotionProvider';
 
 const Home = React.lazy(() => import('./pages/Home'));
 const Products = React.lazy(() => import('./pages/Printers'));
@@ -27,31 +29,50 @@ const RouteLoadingFallback = () => (
   </div>
 );
 
+const AnimatedRoutes: React.FC = () => {
+  const location = useLocation();
+  const { activeAnimations } = useAppMotion();
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={activeAnimations ? { opacity: 0, y: 10 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        exit={activeAnimations ? { opacity: 0, y: -8 } : undefined}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+      >
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/technology" element={<Technology />} />
+            <Route path="/materials" element={<Materials />} />
+            <Route path="/applications" element={<Applications />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/support" element={<Support />} />
+            <Route path="/contact" element={<Contact />} />
+
+            {/* Legacy route redirects */}
+            <Route path="/specifications" element={<Navigate to="/products/apex-300" replace />} />
+            <Route path="/printers" element={<Navigate to="/products" replace />} />
+            <Route path="/printers/:id" element={<ProductDetail />} />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <Router>
         <RootLayout>
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/products" element={<Products />} />
-              <Route path="/products/:id" element={<ProductDetail />} />
-              <Route path="/technology" element={<Technology />} />
-              <Route path="/materials" element={<Materials />} />
-              <Route path="/applications" element={<Applications />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/support" element={<Support />} />
-              <Route path="/contact" element={<Contact />} />
-
-              {/* Legacy route redirects */}
-              <Route path="/specifications" element={<Navigate to="/products/apex-300" replace />} />
-              <Route path="/printers" element={<Navigate to="/products" replace />} />
-              <Route path="/printers/:id" element={<ProductDetail />} />
-
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+          <AnimatedRoutes />
         </RootLayout>
       </Router>
     </ErrorBoundary>

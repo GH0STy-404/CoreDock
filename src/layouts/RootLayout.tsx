@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Menu, X, Mail, MapPin, Sun, Moon } from 'lucide-react';
 import { useAppTheme } from '../providers/ThemeProvider';
+import { useAppMotion } from '../providers/MotionProvider';
 import { BRAND_CONFIG } from '../config/brand';
 import CanvasBackground from '../components/CanvasBackground';
 
@@ -15,6 +17,9 @@ interface RootLayoutProps {
 export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { themeMode, toggleTheme } = useAppTheme();
+  const { activeAnimations } = useAppMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 });
 
   const navigation = [
     { name: 'Home', path: '/' },
@@ -77,9 +82,16 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
                 {({ isActive }) => (
                   <>
                     <span>{item.name}</span>
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-brand-primary"></span>
-                    )}
+                    {isActive &&
+                      (activeAnimations ? (
+                        <motion.span
+                          layoutId="nav-active-underline"
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                          className="absolute bottom-0 left-0 w-full h-[1.5px] bg-brand-primary"
+                        />
+                      ) : (
+                        <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-brand-primary" />
+                      ))}
                   </>
                 )}
               </NavLink>
@@ -130,38 +142,52 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
             </button>
           </div>
         </div>
+        {activeAnimations && (
+          <motion.div
+            style={{ scaleX }}
+            className="h-[2px] w-full bg-brand-primary origin-left"
+          />
+        )}
       </header>
 
       {/* MOBILE DRAWER */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 top-16 z-30 bg-bg-base lg:hidden flex flex-col p-6 animate-fadeIn overflow-y-auto">
-          <div className="flex-grow space-y-1">
-            {navigation.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center text-sm font-outfit uppercase tracking-wider text-text-secondary hover:text-brand-primary py-4 border-b border-border-glass transition-colors"
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={activeAnimations ? { opacity: 0, y: -12 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            exit={activeAnimations ? { opacity: 0, y: -12 } : undefined}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="fixed inset-0 top-16 z-30 bg-bg-base lg:hidden flex flex-col p-6 overflow-y-auto"
+          >
+            <div className="flex-grow space-y-1">
+              {navigation.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center text-sm font-outfit uppercase tracking-wider text-text-secondary hover:text-brand-primary py-4 border-b border-border-glass transition-colors"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
 
-          <div className="mt-8 space-y-3">
-            <Link
-              to="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center py-3 rounded bg-brand-primary text-white font-outfit font-bold text-xs uppercase hover:bg-transparent hover:text-brand-primary border border-brand-primary transition-all"
-            >
-              Request a Quote
-            </Link>
-          </div>
-        </div>
-      )}
+            <div className="mt-8 space-y-3">
+              <Link
+                to="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block w-full text-center py-3 rounded bg-brand-primary text-white font-outfit font-bold text-xs uppercase hover:bg-transparent hover:text-brand-primary border border-brand-primary transition-all"
+              >
+                Request a Quote
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* MAIN VIEWPORT */}
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {children}
       </main>
 

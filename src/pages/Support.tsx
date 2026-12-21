@@ -6,6 +6,7 @@ import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
+import { MotionSection, MotionStagger, MotionItem } from '../components/ui/MotionSection';
 
 export const Support: React.FC = () => {
   return (
@@ -21,8 +22,9 @@ export const Support: React.FC = () => {
         subtitle="Technical documentation, slicer profiles, and direct engineering support for CoreDock Lab systems."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <GlassCard className="space-y-4">
+      <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <MotionItem className="h-full">
+          <GlassCard className="space-y-4 h-full">
           <div className="p-2 w-fit rounded bg-brand-primary/10 text-brand-primary">
             <FileText className="w-5 h-5" />
           </div>
@@ -33,8 +35,10 @@ export const Support: React.FC = () => {
             APEX 300 brochures, installation/maintenance guides, footprint drawings, and slicer profiles are being finalized and will be published here once signed off.
           </p>
         </GlassCard>
+        </MotionItem>
 
-        <GlassCard className="space-y-4">
+        <MotionItem className="h-full">
+          <GlassCard className="space-y-4 h-full">
           <div className="p-2 w-fit rounded bg-brand-primary/10 text-brand-primary">
             <Wrench className="w-5 h-5" />
           </div>
@@ -45,8 +49,10 @@ export const Support: React.FC = () => {
             Need help evaluating APEX 300 for your workshop, materials, or facility power/space requirements? Reach out directly to our engineering team.
           </p>
         </GlassCard>
+        </MotionItem>
 
-        <GlassCard className="space-y-4">
+        <MotionItem className="h-full">
+          <GlassCard className="space-y-4 h-full">
           <div className="p-2 w-fit rounded bg-brand-primary/10 text-brand-primary">
             <Mail className="w-5 h-5" />
           </div>
@@ -64,24 +70,27 @@ export const Support: React.FC = () => {
             during business hours ({BRAND_CONFIG.contact.hours}).
           </p>
         </GlassCard>
-      </div>
+        </MotionItem>
+      </MotionStagger>
 
-      <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="font-outfit font-bold text-base text-text-primary">
-            Submit a Technical or Support Enquiry
-          </h3>
-          <p className="text-xs text-text-secondary">
-            Use our unified enquiry form to request documentation, schedule a demo, or ask technical questions.
-          </p>
-        </div>
-        <Link to="/contact?type=consultation" className="flex-shrink-0">
-          <Button variant="primary" size="sm">
-            <span>Open Enquiry Form</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-          </Button>
-        </Link>
-      </div>
+      <MotionSection>
+        <GlassCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="font-outfit font-bold text-base text-text-primary">
+              Submit a Technical or Support Enquiry
+            </h3>
+            <p className="text-xs text-text-secondary">
+              Use our unified enquiry form to request documentation, schedule a demo, or ask technical questions.
+            </p>
+          </div>
+          <Link to="/contact?type=consultation" className="flex-shrink-0">
+            <Button variant="primary" size="sm">
+              <span>Open Enquiry Form</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </GlassCard>
+      </MotionSection>
     </div>
   );
 };

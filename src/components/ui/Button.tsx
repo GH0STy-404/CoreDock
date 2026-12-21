@@ -42,7 +42,9 @@ export const Button: React.FC<ButtonProps> = ({
       )}
       {...props}
     >
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 inline-flex items-center justify-center gap-2 whitespace-normal sm:whitespace-nowrap text-center">
+        {children}
+      </span>
     </button>
   );
 };

@@ -1,6 +1,5 @@
 import { ProductRecord } from '../types/printer';
 import printer1Img from '../../3d1.jpeg';
-import printer2Img from '../../3d2.jpeg';
 
 export const PRODUCTS_DATA: ProductRecord[] = [
   {
@@ -13,8 +12,7 @@ export const PRODUCTS_DATA: ProductRecord[] = [
     description:
       'APEX 300 is CoreDock Lab’s first industrial CoreXY 3D printer, built around a welded metal frame, enclosed metal body, linear guide rails, ball screw Z-axis, and a 300°C single direct-drive extruder for engineering and production workflows.',
     heroMedia: {
-      posterImage: printer1Img,
-      detailImage: printer2Img
+      posterImage: printer1Img
     },
     glbUrl: '/models/apex-300.glb',
     features: [

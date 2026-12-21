@@ -1,10 +1,13 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useAppMotion } from '../../providers/MotionProvider';
 
 interface GlassCardProps {
   children: React.ReactNode;
   className?: string;
   hoverEffect?: boolean;
+  dashed?: boolean;
   onClick?: () => void;
 }
 
@@ -12,27 +15,42 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   children,
   className,
   hoverEffect = true,
+  dashed = false,
   onClick
 }) => {
+  const { activeAnimations } = useAppMotion();
+
   return (
-    <div
+    <motion.div
       onClick={onClick}
+      whileHover={
+        hoverEffect && activeAnimations
+          ? { y: -4, transition: { duration: 0.2, ease: 'easeOut' } }
+          : undefined
+      }
+      whileTap={
+        hoverEffect && activeAnimations
+          ? { scale: 0.985, y: -1, transition: { duration: 0.12, ease: 'easeOut' } }
+          : undefined
+      }
       className={cn(
-        "bg-glass rounded-lg p-6 relative overflow-hidden transition-all duration-300 border border-border-glass",
-        hoverEffect && "hover:-translate-y-1 hover:border-brand-primary/40 hover:shadow-[0_12px_30px_rgba(234,88,12,0.15)]",
-        onClick && "cursor-pointer",
+        'bg-glass rounded-lg p-6 relative overflow-hidden transition-colors duration-300 border border-border-glass group [&>*:not([data-bg])]:relative [&>*:not([data-bg])]:z-10',
+        dashed && 'border-dashed bg-bg-surface/25',
+        hoverEffect &&
+          'hover:border-brand-primary/45 active:border-brand-primary/50 hover:shadow-[0_12px_30px_rgba(234,88,12,0.12)] active:shadow-[0_8px_20px_rgba(234,88,12,0.15)]',
+        onClick && 'cursor-pointer',
         className
       )}
     >
-      {/* Precision CAD grid subpattern inside cards for structural design feel */}
-      <div className="absolute inset-0 bg-telemetry-nodes opacity-15 pointer-events-none"></div>
-      
-      {/* Tech indicators in card corners */}
-      <span className="absolute top-0 right-0 w-[4px] h-[4px] bg-border-primary rounded-bl"></span>
-      <span className="absolute bottom-0 left-0 w-[4px] h-[4px] bg-border-primary rounded-tr"></span>
-      
-      <div className="relative z-10">{children}</div>
-    </div>
+      {/* Subtle CAD dot pattern inside cards */}
+      <div
+        data-bg="true"
+        aria-hidden="true"
+        className="absolute inset-0 bg-telemetry-nodes opacity-10 pointer-events-none z-0"
+      />
+
+      {children}
+    </motion.div>
   );
 };
 

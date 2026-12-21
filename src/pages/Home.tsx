@@ -1,20 +1,23 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Layers, Cpu, Wrench } from 'lucide-react';
 import { BRAND_CONFIG } from '../config/brand';
 import { PRODUCTS_DATA } from '../data/printers';
 import { MATERIALS_DATA } from '../data/materials';
 import { APPLICATIONS_DATA } from '../data/applications';
+import { useAppMotion } from '../providers/MotionProvider';
+import { fadeInUp, staggerContainer } from '../animations/fade';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button';
 import TechBadge from '../components/ui/TechBadge';
+import GlassCard from '../components/ui/GlassCard';
 import InteractiveDiagram from '../components/InteractiveDiagram';
-import { Skeleton } from '../components/ui/Skeleton';
-
-const ModelViewer3D = React.lazy(() => import('../components/ModelViewer3D'));
+import { MotionSection } from '../components/ui/MotionSection';
 
 export const Home: React.FC = () => {
   const apex300 = PRODUCTS_DATA[0];
+  const { activeAnimations } = useAppMotion();
 
   const featuredSpecs = [
     { label: 'Build Volume', value: '300 × 300 × 350 mm' },
@@ -24,40 +27,51 @@ export const Home: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-16 sm:space-y-20">
       <SEO
         title="CoreDock Lab | Industrial Manufacturing Systems"
         description="CoreDock Lab develops industrial machines for professional prototyping, engineering, and manufacturing. Introducing APEX 300, our first industrial CoreXY 3D printer."
       />
 
       {/* 1. BRAND HERO & FEATURED PRODUCT */}
-      <section className="pt-4 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Manufacturer Headline & Copy (approx 45%) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-brand-primary/30 bg-brand-primary/5 text-brand-primary text-[11px] font-outfit font-semibold tracking-wider uppercase">
+      <section className="pt-2 sm:pt-4 pb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left: Manufacturer Headline & Copy */}
+          <motion.div
+            variants={staggerContainer(0.08, 0.05)}
+            initial={activeAnimations ? 'hidden' : false}
+            animate="visible"
+            className="lg:col-span-5 space-y-5"
+          >
+            <motion.div variants={fadeInUp(0.4, 0, 14)} className="inline-flex items-center gap-2 px-3 py-1 rounded border border-brand-primary/30 bg-brand-primary/5 text-brand-primary text-[11px] font-outfit font-semibold tracking-wider uppercase">
+              <span className="relative flex h-2 w-2">
+                {activeAnimations && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-primary opacity-75"></span>
+                )}
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-primary"></span>
+              </span>
               <span>Introducing APEX 300</span>
-            </div>
+            </motion.div>
 
-            <div className="space-y-2">
+            <motion.div variants={fadeInUp(0.45, 0, 18)} className="space-y-2">
               <h1 className="font-outfit font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.1] text-text-primary">
                 Industrial manufacturing systems.
               </h1>
               <p className="font-outfit font-semibold text-xl sm:text-2xl text-brand-primary">
                 Engineered for production.
               </p>
-            </div>
+            </motion.div>
 
-            <p className="text-text-secondary text-sm leading-relaxed">
+            <motion.p variants={fadeInUp(0.45, 0, 16)} className="text-text-secondary text-sm leading-relaxed">
               CoreDock Lab develops industrial machines for professional prototyping, engineering and manufacturing. Introducing our first industrial CoreXY 3D printer, APEX 300.
-            </p>
+            </motion.p>
 
             {/* CTAs */}
-            <div className="flex flex-wrap gap-3 pt-1">
+            <motion.div variants={fadeInUp(0.45, 0, 16)} className="flex flex-wrap items-center gap-3 pt-1">
               <Link to="/products">
                 <Button variant="primary" glow className="px-5 py-2.5 text-xs">
                   <span>Explore Products</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </Link>
               <Link to="/products/apex-300">
@@ -65,12 +79,15 @@ export const Home: React.FC = () => {
                   Discover APEX 300
                 </Button>
               </Link>
-            </div>
+            </motion.div>
 
             {/* Featured APEX 300 Spec Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-border-primary/60">
+            <motion.div variants={fadeInUp(0.45, 0, 14)} className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-border-primary/60">
               {featuredSpecs.map((spec) => (
-                <div key={spec.label} className="space-y-0.5">
+                <div
+                  key={spec.label}
+                  className="space-y-0.5 rounded px-2 py-1.5 -mx-2 hover:bg-bg-surface/50 transition-colors duration-200"
+                >
                   <div className="text-[10px] font-outfit uppercase tracking-wider text-text-muted">
                     {spec.label}
                   </div>
@@ -79,34 +96,40 @@ export const Home: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          {/* Right: Featured Product Render (approx 55%) */}
-          <div className="lg:col-span-7">
+          {/* Right: Featured Product Render */}
+          <motion.div
+            variants={fadeInUp(0.55, 0.15, 20)}
+            initial={activeAnimations ? 'hidden' : false}
+            animate="visible"
+            className="lg:col-span-7"
+          >
             <div className="relative rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden shadow-orange-glow">
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70">
-                <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary">
-                  Introducing APEX 300 — First Release
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70">
+                <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-primary" />
+                  <span>Introducing APEX 300 — First Release</span>
                 </span>
                 <span className="text-[10px] font-mono text-brand-primary uppercase">
                   Industrial CoreXY
                 </span>
               </div>
-              <div className="aspect-[16/10] bg-bg-base/50 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[4/3] bg-bg-base/50 flex items-center justify-center overflow-hidden">
                 <img
                   src={apex300.heroMedia.posterImage}
                   alt="CoreDock Lab APEX 300 Industrial CoreXY 3D Printer"
-                  className="w-full h-full object-contain p-4"
+                  className="w-full h-full object-contain p-4 transition-transform duration-700 hover:scale-[1.02]"
                 />
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 2. PRODUCT LINEUP (APEX 300 + UNDERSTATED FUTURE TEASER) */}
-      <section className="space-y-8 pt-8 border-t border-border-primary/60">
+      <MotionSection className="space-y-8 pt-10 sm:pt-12 border-t border-border-primary/60">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
@@ -116,15 +139,15 @@ export const Home: React.FC = () => {
               Current &amp; Planned Systems
             </h2>
           </div>
-          <Link to="/products" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
+          <Link to="/products" className="group text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
             <span>View Full Catalog</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Primary First-Release Card: APEX 300 */}
-          <div className="lg:col-span-7 border border-border-primary rounded-lg bg-bg-surface/40 p-6 flex flex-col justify-between space-y-6">
+          <GlassCard className="lg:col-span-7 space-y-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <TechBadge variant="primary">{apex300.releaseStatus}</TechBadge>
@@ -145,7 +168,7 @@ export const Home: React.FC = () => {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-wrap gap-3 pt-4 border-t border-border-primary/50">
+            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-border-primary/50">
               <Link to="/products/apex-300">
                 <Button variant="primary" size="sm">
                   Discover APEX 300
@@ -157,10 +180,10 @@ export const Home: React.FC = () => {
                 </Button>
               </Link>
             </div>
-          </div>
+          </GlassCard>
 
           {/* Understated Future-Machine Teaser */}
-          <div className="lg:col-span-5 border border-border-primary/80 border-dashed rounded-lg bg-bg-surface/20 p-6 flex flex-col justify-between space-y-6">
+          <GlassCard dashed className="lg:col-span-5 space-y-6">
             <div className="space-y-4">
               <TechBadge variant="outline">Future Machines Planned</TechBadge>
               <h3 className="font-outfit text-lg font-bold text-text-primary">
@@ -181,46 +204,17 @@ export const Home: React.FC = () => {
               </ul>
             </div>
             <div className="pt-4 border-t border-border-primary/50">
-              <Link to="/contact?type=consultation" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+              <Link to="/contact?type=consultation" className="group/link text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
                 <span>Register interest for future system updates</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-1" />
               </Link>
             </div>
-          </div>
+          </GlassCard>
         </div>
-      </section>
+      </MotionSection>
 
-      {/* 3. EXPLORE APEX 300 IN 3D PREVIEW */}
-      <section className="space-y-6 pt-8 border-t border-border-primary/60">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
-              Interactive CAD Inspection
-            </span>
-            <h2 className="font-outfit text-2xl font-bold text-text-primary">
-              Explore APEX 300 in 3D
-            </h2>
-            <p className="text-xs text-text-secondary mt-1 max-w-xl">
-              Load the interactive 3D model to inspect the enclosure, proportions, and presets from any angle.
-            </p>
-          </div>
-          <Link to="/products/apex-300" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
-            <span>Full Specifications</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <Suspense fallback={<Skeleton height={400} className="w-full" />}>
-          <ModelViewer3D
-            glbUrl={apex300.glbUrl || '/models/apex-300.glb'}
-            posterImage={apex300.heroMedia.posterImage}
-            alt="APEX 300 Interactive 3D Model"
-          />
-        </Suspense>
-      </section>
-
-      {/* 4. ENGINEERING TECHNOLOGY */}
-      <section className="space-y-8 pt-8 border-t border-border-primary/60">
+      {/* 3. ENGINEERING TECHNOLOGY */}
+      <MotionSection className="space-y-8 pt-10 sm:pt-12 border-t border-border-primary/60">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
@@ -233,19 +227,19 @@ export const Home: React.FC = () => {
               Select a subsystem on the schematic to inspect the verified mechanical modules of APEX 300.
             </p>
           </div>
-          <Link to="/technology" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
+          <Link to="/technology" className="group text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
             <span>Explore Technology</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
 
         <InteractiveDiagram />
-      </section>
+      </MotionSection>
 
-      {/* 5. MATERIALS & APPLICATIONS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-8 border-t border-border-primary/60">
+      {/* 4. MATERIALS & APPLICATIONS */}
+      <MotionSection className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch pt-10 sm:pt-12 border-t border-border-primary/60">
         {/* Materials Preview */}
-        <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 space-y-5 flex flex-col justify-between">
+        <GlassCard className="space-y-5">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-brand-primary">
               <Layers className="w-4 h-4" />
@@ -261,7 +255,7 @@ export const Home: React.FC = () => {
               {MATERIALS_DATA.map((mat) => (
                 <span
                   key={mat.id}
-                  className="px-2.5 py-1 rounded border border-border-primary bg-bg-base text-[11px] font-mono text-text-primary"
+                  className="px-2.5 py-1 rounded border border-border-primary bg-bg-base text-[11px] font-mono text-text-primary hover:border-brand-primary hover:-translate-y-0.5 transition-all duration-200"
                 >
                   {mat.name.split(' (')[0]}
                 </span>
@@ -269,15 +263,15 @@ export const Home: React.FC = () => {
             </div>
           </div>
           <div className="pt-4 border-t border-border-primary/50">
-            <Link to="/materials" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+            <Link to="/materials" className="group/link text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
               <span>Explore Material Compatibility</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-1" />
             </Link>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Applications Preview */}
-        <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 space-y-5 flex flex-col justify-between">
+        <GlassCard className="space-y-5">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-brand-primary">
               <Wrench className="w-4 h-4" />
@@ -293,7 +287,7 @@ export const Home: React.FC = () => {
               {APPLICATIONS_DATA.slice(0, 6).map((app) => (
                 <div
                   key={app.id}
-                  className="px-2.5 py-1.5 rounded border border-border-primary/70 bg-bg-base text-[11px] text-text-secondary"
+                  className="px-2.5 py-1.5 rounded border border-border-primary/70 bg-bg-base text-[11px] text-text-secondary hover:border-brand-primary/60 hover:text-text-primary transition-colors duration-200"
                 >
                   {app.category}
                 </div>
@@ -301,45 +295,47 @@ export const Home: React.FC = () => {
             </div>
           </div>
           <div className="pt-4 border-t border-border-primary/50">
-            <Link to="/applications" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+            <Link to="/applications" className="group/link text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
               <span>View Applications</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-1" />
             </Link>
           </div>
-        </div>
-      </section>
+        </GlassCard>
+      </MotionSection>
 
-      {/* 6. COMPANY DEVELOPMENT & CONTACT CTA */}
-      <section className="border border-border-glass bg-glass rounded-lg p-6 sm:p-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div className="md:col-span-8 space-y-3">
-            <div className="flex items-center gap-2 text-brand-primary">
-              <Cpu className="w-4 h-4" />
-              <span className="font-outfit text-xs font-semibold uppercase tracking-wider">
-                CoreDock Lab — {BRAND_CONFIG.headquarters}
-              </span>
+      {/* 5. COMPANY DEVELOPMENT & CONTACT CTA */}
+      <MotionSection>
+        <GlassCard className="sm:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-8 space-y-3">
+              <div className="flex items-center gap-2 text-brand-primary">
+                <Cpu className="w-4 h-4" />
+                <span className="font-outfit text-xs font-semibold uppercase tracking-wider">
+                  CoreDock Lab — {BRAND_CONFIG.headquarters}
+                </span>
+              </div>
+              <h2 className="font-outfit text-xl sm:text-2xl font-bold text-text-primary">
+                Built from concept and CAD to welded frame and testing
+              </h2>
+              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                Learn about our engineering development process, meet the founders, or get in touch for a quote, demonstration, or technical consultation on APEX 300.
+              </p>
             </div>
-            <h2 className="font-outfit text-xl sm:text-2xl font-bold text-text-primary">
-              Built from concept and CAD to welded frame and testing
-            </h2>
-            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-              Learn about our engineering development process, meet the founders, or get in touch for a quote, demonstration, or technical consultation on APEX 300.
-            </p>
+            <div className="md:col-span-4 flex flex-wrap items-center md:justify-end gap-3">
+              <Link to="/about">
+                <Button variant="outline" size="sm">
+                  About CoreDock Lab
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button variant="primary" size="sm" glow>
+                  Request a Quote
+                </Button>
+              </Link>
+            </div>
           </div>
-          <div className="md:col-span-4 flex flex-wrap md:justify-end gap-3">
-            <Link to="/about">
-              <Button variant="outline" size="sm">
-                About CoreDock Lab
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button variant="primary" size="sm" glow>
-                Request a Quote
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+        </GlassCard>
+      </MotionSection>
     </div>
   );
 };

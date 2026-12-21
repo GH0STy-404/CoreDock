@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, Clock, Scale, Ruler, ArrowRight } from 'lucide-react';
 import { APPLICATIONS_DATA } from '../data/applications';
 import { ApplicationCategory } from '../types/application';
+import { useAppMotion } from '../providers/MotionProvider';
 import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { TechBadge } from '../components/ui/TechBadge';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
+import { MotionSection } from '../components/ui/MotionSection';
 
 const CATEGORIES: Array<'All' | ApplicationCategory> = [
   'All',
@@ -21,6 +24,7 @@ const CATEGORIES: Array<'All' | ApplicationCategory> = [
 
 export const Applications: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<'All' | ApplicationCategory>('All');
+  const { activeAnimations } = useAppMotion();
 
   const filteredApps = APPLICATIONS_DATA.filter(
     (app) => activeFilter === 'All' || app.category === activeFilter
@@ -58,9 +62,19 @@ export const Applications: React.FC = () => {
       </div>
 
       {/* Applications Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filteredApps.map((app) => (
-          <GlassCard key={app.id} className="flex flex-col justify-between space-y-5">
+      <motion.div layout={activeAnimations} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <AnimatePresence mode="popLayout">
+          {filteredApps.map((app) => (
+            <motion.div
+              key={app.id}
+              layout={activeAnimations}
+              initial={activeAnimations ? { opacity: 0, scale: 0.97 } : false}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={activeAnimations ? { opacity: 0, scale: 0.97 } : undefined}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="h-full"
+            >
+              <GlassCard className="flex flex-col justify-between space-y-5 h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <TechBadge variant="primary">{app.category}</TechBadge>
@@ -89,7 +103,7 @@ export const Applications: React.FC = () => {
             </div>
 
             {/* Print Sample Metadata Slots */}
-            <div className="bg-bg-base/50 border border-border-primary/60 rounded p-4 grid grid-cols-2 gap-3 text-[11px]">
+            <div className="bg-bg-base/50 border border-border-primary/60 rounded p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
               <div className="flex items-start gap-2">
                 <Layers className="w-3.5 h-3.5 text-brand-primary mt-0.5 flex-shrink-0" />
                 <div>
@@ -121,27 +135,31 @@ export const Applications: React.FC = () => {
                 </div>
               </div>
             </div>
-          </GlassCard>
-        ))}
-      </div>
+              </GlassCard>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
 
       {/* Benchmark Sample Request CTA */}
-      <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="font-outfit font-bold text-base text-text-primary">
-            Evaluating APEX 300 for your parts?
-          </h3>
-          <p className="text-xs text-text-secondary">
-            Share your application requirements with our team to discuss material selection and test prints.
-          </p>
-        </div>
-        <Link to="/contact?type=consultation" className="flex-shrink-0">
-          <Button variant="primary" size="sm">
-            <span>Discuss Your Application</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-          </Button>
-        </Link>
-      </div>
+      <MotionSection>
+        <GlassCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="font-outfit font-bold text-base text-text-primary">
+              Evaluating APEX 300 for your parts?
+            </h3>
+            <p className="text-xs text-text-secondary">
+              Share your application requirements with our team to discuss material selection and test prints.
+            </p>
+          </div>
+          <Link to="/contact?type=consultation" className="flex-shrink-0">
+            <Button variant="primary" size="sm">
+              <span>Discuss Your Application</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </GlassCard>
+      </MotionSection>
     </div>
   );
 };

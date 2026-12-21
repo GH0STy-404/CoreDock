@@ -1,1 +1,0 @@
-import{P as o}from"./printers-CuVNZz52.js";const n=async()=>[...o],a=async r=>{const t=o.find(e=>e.id.toLowerCase()===r.toLowerCase()||e.slug.toLowerCase()===r.toLowerCase());return t?{...t}:null};export{a,n as g};

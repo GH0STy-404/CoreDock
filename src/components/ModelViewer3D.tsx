@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minimize2, RotateCcw, Box, AlertCircle } from 'lucide-react';
+import { Maximize2, Minimize2, RotateCcw, Box, AlertCircle, Play, Pause } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -12,6 +12,8 @@ interface ModelViewer3DProps {
   posterImage: string;
   alt: string;
   autoLoad?: boolean;
+  compact?: boolean;
+  viewportClassName?: string;
   className?: string;
 }
 
@@ -20,6 +22,8 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
   posterImage,
   alt,
   autoLoad = true,
+  compact = false,
+  viewportClassName = '',
   className = ''
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,13 +35,23 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>('iso');
+  const [autoRotate, setAutoRotate] = useState(true);
 
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const modelCenterRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
-  const modelDistanceRef = useRef<number>(2.6);
+  const modelDistanceRef = useRef<number>(2.45);
+  const targetCamPosRef = useRef<THREE.Vector3 | null>(null);
+  const autoRotateRef = useRef<boolean>(true);
 
-  const setCameraPreset = (preset: CameraPreset) => {
+  useEffect(() => {
+    autoRotateRef.current = autoRotate;
+    if (controlsRef.current) {
+      controlsRef.current.autoRotate = autoRotate;
+    }
+  }, [autoRotate]);
+
+  const setCameraPreset = (preset: CameraPreset, immediate = false) => {
     const camera = cameraRef.current;
     const controls = controlsRef.current;
     if (!camera || !controls) return;
@@ -50,7 +64,13 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
     if (preset === 'side') offset = new THREE.Vector3(d, d * 0.15, 0);
     if (preset === 'rear') offset = new THREE.Vector3(0, d * 0.15, -d);
 
-    camera.position.copy(center).add(offset);
+    const nextPos = center.clone().add(offset);
+    if (immediate) {
+      camera.position.copy(nextPos);
+      targetCamPosRef.current = null;
+    } else {
+      targetCamPosRef.current = nextPos;
+    }
     controls.target.copy(center);
     controls.update();
     setActivePreset(preset);
@@ -112,6 +132,11 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
       controls.enablePan = true;
       controls.minDistance = 0.8;
       controls.maxDistance = 10;
+      controls.autoRotate = autoRotateRef.current;
+      controls.autoRotateSpeed = 0.85;
+      controls.addEventListener('start', () => {
+        targetCamPosRef.current = null;
+      });
       controlsRef.current = controls;
 
       // Studio lighting
@@ -154,8 +179,8 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
           scene.add(model);
 
           modelCenterRef.current.set(0, 0, 0);
-          modelDistanceRef.current = 2.6;
-          setCameraPreset('iso');
+          modelDistanceRef.current = 2.45;
+          setCameraPreset('iso', true);
           setIsModelReady(true);
         },
         (xhr) => {
@@ -187,6 +212,13 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
       const animate = () => {
         if (isDisposed) return;
         animationFrameId = requestAnimationFrame(animate);
+        if (targetCamPosRef.current) {
+          camera.position.lerp(targetCamPosRef.current, 0.12);
+          if (camera.position.distanceTo(targetCamPosRef.current) < 0.01) {
+            camera.position.copy(targetCamPosRef.current);
+            targetCamPosRef.current = null;
+          }
+        }
         controls.update();
         renderer?.render(scene, camera);
       };
@@ -214,63 +246,81 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
       } ${className}`}
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70 backdrop-blur-sm z-10">
-        <div className="flex items-center gap-2">
-          <Box className="w-3.5 h-3.5 text-brand-primary" />
-          <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary">
-            APEX 300 — Interactive 3D
-          </span>
-        </div>
-
-        {isModelReady && (
-          <div className="flex items-center gap-1.5">
-            {(['iso', 'front', 'side', 'rear'] as CameraPreset[]).map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setCameraPreset(preset)}
-                className={`px-2 py-1 rounded text-[10px] font-outfit uppercase tracking-wider transition-colors cursor-pointer ${
-                  activePreset === preset
-                    ? 'bg-brand-primary text-white'
-                    : 'bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                {preset === 'iso' ? '3/4' : preset}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => setCameraPreset('iso')}
-              title="Reset view"
-              aria-label="Reset 3D camera view"
-              className="p-1.5 rounded bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              className="p-1.5 rounded bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-            >
-              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            </button>
+      {!compact && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70 backdrop-blur-sm z-10">
+          <div className="flex items-center gap-2">
+            <Box className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
+            <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary">
+              APEX 300 — Interactive 3D
+            </span>
           </div>
-        )}
-      </div>
 
-      {/* Viewport */}
-      <div className={`relative w-full ${isFullscreen ? 'flex-grow' : 'h-[360px] sm:h-[420px]'}`}>
+          {isModelReady && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['iso', 'front', 'side', 'rear'] as CameraPreset[]).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setCameraPreset(preset)}
+                  className={`px-2 py-1 rounded text-[10px] font-outfit uppercase tracking-wider transition-colors cursor-pointer ${
+                    activePreset === preset
+                      ? 'bg-brand-primary text-white'
+                      : 'bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary'
+                  }`}
+                >
+                  {preset === 'iso' ? '3/4' : preset}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setAutoRotate((prev) => !prev)}
+                title={autoRotate ? 'Pause rotation' : 'Auto-rotate'}
+                aria-label={autoRotate ? 'Pause auto-rotation' : 'Enable auto-rotation'}
+                className="p-1.5 rounded bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              >
+                {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCameraPreset('iso')}
+                title="Reset view"
+                aria-label="Reset 3D camera view"
+                className="p-1.5 rounded bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                className="p-1.5 rounded bg-bg-surface border border-border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              >
+                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Viewport - always white background for 3D model visibility */}
+      <div
+        className={`relative w-full bg-white ${
+          isFullscreen
+            ? 'flex-grow'
+            : viewportClassName || (compact ? 'h-[220px] sm:h-[260px]' : 'h-[280px] sm:h-[400px]')
+        }`}
+      >
         {/* Static Poster / Fallback */}
         {(!isLoadedRequested || !isModelReady || error) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg-base/80">
             <img
               src={posterImage}
               alt={alt}
-              className="w-full h-full object-contain p-4 opacity-90"
+              className="w-full h-full object-cover object-center opacity-90"
             />
 
             {!isLoadedRequested && !error && (
@@ -321,8 +371,8 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
       </div>
 
       {/* Bottom Hint */}
-      {isModelReady && (
-        <div className="px-4 py-2 border-t border-border-primary/60 bg-bg-base/70 text-[10px] text-text-muted flex justify-between items-center">
+      {isModelReady && !compact && (
+        <div className="px-3 sm:px-4 py-2 border-t border-border-primary/60 bg-bg-base/70 text-[10px] text-text-muted flex flex-wrap justify-between items-center gap-2">
           <span>Drag to rotate • Scroll or pinch to zoom • Right-drag to pan</span>
           <span className="font-mono">GLB / WebGL</span>
         </div>

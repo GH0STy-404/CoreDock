@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Clock, MapPin, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BRAND_CONFIG } from '../config/brand';
+import { useAppMotion } from '../providers/MotionProvider';
 import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
+import { MotionSection } from '../components/ui/MotionSection';
 
 export const Contact: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -22,6 +25,7 @@ export const Contact: React.FC = () => {
   const [honeypot, setHoneypot] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const { activeAnimations } = useAppMotion();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +69,7 @@ export const Contact: React.FC = () => {
         subtitle="Get in touch with CoreDock Lab regarding APEX 300, product demonstrations, technical consultations, or dealership opportunities."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <MotionSection className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left: Genuine Contact Info (5 Cols) */}
         <div className="lg:col-span-5 space-y-6">
           <GlassCard hoverEffect={false} className="space-y-5">
@@ -104,6 +108,43 @@ export const Contact: React.FC = () => {
               </div>
             </div>
           </GlassCard>
+
+          {/* Radar Map Layout — Ahmedabad, Gujarat, India */}
+          <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-4 relative overflow-hidden select-none">
+            <div className="absolute inset-0 bg-telemetry-nodes opacity-10 pointer-events-none"></div>
+
+            <div className="flex justify-between text-[9px] font-mono text-text-muted mb-2">
+              <span>LAT: 23.0225° N</span>
+              <span>LON: 72.5714° E</span>
+            </div>
+
+            <div className="h-[180px] border border-border-primary/60 rounded bg-black/40 relative flex items-center justify-center">
+              <svg viewBox="0 0 200 100" className="w-full h-full stroke-border-glass stroke-[0.7] fill-none">
+                <line x1="0" y1="20" x2="200" y2="20" />
+                <line x1="0" y1="40" x2="200" y2="40" />
+                <line x1="0" y1="60" x2="200" y2="60" />
+                <line x1="0" y1="80" x2="200" y2="80" />
+
+                <line x1="40" y1="0" x2="40" y2="100" />
+                <line x1="80" y1="0" x2="80" y2="100" />
+                <line x1="120" y1="0" x2="120" y2="100" />
+                <line x1="160" y1="0" x2="160" y2="100" />
+
+                <circle
+                  cx="120"
+                  cy="45"
+                  r="6"
+                  stroke="#EA580C"
+                  className="animate-ping origin-center"
+                  style={{ transformOrigin: '120px 45px' }}
+                />
+                <circle cx="120" cy="45" r="2.5" fill="#F97316" stroke="#F97316" />
+              </svg>
+              <div className="absolute top-[54%] left-1/2 sm:left-[62%] -translate-x-1/2 sm:translate-x-0 -translate-y-1/2 bg-[#090909]/90 border border-brand-primary px-2 py-0.5 rounded text-[8px] font-outfit tracking-wider text-brand-primary uppercase whitespace-nowrap">
+                {BRAND_CONFIG.companyName} • Ahmedabad
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Right: Unified Short Enquiry Workflow (7 Cols) */}
@@ -234,35 +275,49 @@ export const Contact: React.FC = () => {
               Privacy notice: Your contact details are used only to respond to your enquiry about CoreDock Lab products and services.
             </p>
 
-            {errorMessage && (
-              <div className="bg-red-500/10 border border-red-500/50 text-red-400 rounded p-3 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
+            <AnimatePresence>
+              {errorMessage && (
+                <motion.div
+                  initial={activeAnimations ? { opacity: 0, y: -6 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={activeAnimations ? { opacity: 0, y: -6 } : undefined}
+                  className="bg-red-500/10 border border-red-500/50 text-red-400 rounded p-3 text-xs flex items-center gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{errorMessage}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {submitted ? (
-              <div className="bg-brand-primary/10 border border-brand-primary text-brand-primary rounded p-4 text-xs flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-semibold">Enquiry recorded</div>
-                  <p className="mt-0.5 text-text-secondary">
-                    Thank you for contacting CoreDock Lab. You can also reach us directly at{' '}
-                    <a href={`mailto:${BRAND_CONFIG.contact.email}`} className="text-brand-primary underline">
-                      {BRAND_CONFIG.contact.email}
-                    </a>
-                    .
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <Button type="submit" variant="primary" glow className="w-full py-2.5 justify-center">
-                Submit Enquiry
-              </Button>
-            )}
+            <AnimatePresence mode="wait">
+              {submitted ? (
+                <motion.div
+                  key="submitted"
+                  initial={activeAnimations ? { opacity: 0, scale: 0.98 } : false}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-brand-primary/10 border border-brand-primary text-brand-primary rounded p-4 text-xs flex items-start gap-2.5"
+                >
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-semibold">Enquiry recorded</div>
+                    <p className="mt-0.5 text-text-secondary">
+                      Thank you for contacting CoreDock Lab. You can also reach us directly at{' '}
+                      <a href={`mailto:${BRAND_CONFIG.contact.email}`} className="text-brand-primary underline">
+                        {BRAND_CONFIG.contact.email}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </motion.div>
+              ) : (
+                <Button type="submit" variant="primary" glow className="w-full py-2.5 justify-center">
+                  Submit Enquiry
+                </Button>
+              )}
+            </AnimatePresence>
           </form>
         </div>
-      </div>
+      </MotionSection>
     </div>
   );
 };

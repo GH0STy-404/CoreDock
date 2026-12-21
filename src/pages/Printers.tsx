@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { getPrinters } from '../services/products';
@@ -9,7 +9,10 @@ import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
 import { TechBadge } from '../components/ui/TechBadge';
 import { Button } from '../components/ui/Button';
+import { MotionSection } from '../components/ui/MotionSection';
 import Skeleton from '../components/ui/Skeleton';
+
+const ModelViewer3D = React.lazy(() => import('../components/ModelViewer3D'));
 
 export const Products: React.FC = () => {
   const [products, setProducts] = useState<ProductRecord[]>([]);
@@ -73,16 +76,29 @@ export const Products: React.FC = () => {
           <Skeleton height={320} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <MotionSection className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {filteredProducts.map((product) => (
-            <GlassCard key={product.id} className="lg:col-span-8 flex flex-col justify-between space-y-6">
+            <GlassCard key={product.id} className="lg:col-span-8 flex flex-col justify-between space-y-6 h-full">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div className="md:col-span-5 aspect-[4/3] rounded border border-border-primary/70 bg-bg-base/60 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={product.heroMedia.posterImage}
-                    alt={`${product.name} — ${product.tagline}`}
-                    className="w-full h-full object-contain p-3"
-                  />
+                <div className="md:col-span-5">
+                  {product.glbUrl ? (
+                    <Suspense fallback={<Skeleton height={260} className="w-full" />}>
+                      <ModelViewer3D
+                        glbUrl={product.glbUrl}
+                        posterImage={product.heroMedia.posterImage}
+                        alt={`${product.name} interactive 3D view`}
+                        compact
+                      />
+                    </Suspense>
+                  ) : (
+                    <div className="aspect-[4/3] rounded border border-border-primary/70 bg-bg-base/60 overflow-hidden flex items-center justify-center">
+                      <img
+                        src={product.heroMedia.posterImage}
+                        alt={`${product.name} — ${product.tagline}`}
+                        className="w-full h-full object-contain p-3"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="md:col-span-7 space-y-4">
@@ -115,11 +131,11 @@ export const Products: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-4 border-t border-border-primary/50">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link to={`/products/${product.slug}`}>
                   <Button variant="primary" size="sm">
                     <span>Discover {product.name}</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 </Link>
                 <Link to={product.quoteCta.to}>
@@ -132,7 +148,7 @@ export const Products: React.FC = () => {
           ))}
 
           {/* Future Machines Planned */}
-          <div className="lg:col-span-4 border border-border-primary border-dashed rounded-lg bg-bg-surface/20 p-6 flex flex-col justify-between space-y-6">
+          <GlassCard dashed className="lg:col-span-4 space-y-6 h-full">
             <div className="space-y-4">
               <TechBadge variant="outline">More Machines Planned</TechBadge>
               <h3 className="font-outfit font-bold text-lg text-text-primary">
@@ -150,12 +166,12 @@ export const Products: React.FC = () => {
                 ))}
               </ul>
             </div>
-            <Link to="/contact?type=consultation" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1">
+            <Link to="/contact?type=consultation" className="group/link text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1">
               <span>Request future product updates</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-1" />
             </Link>
-          </div>
-        </div>
+          </GlassCard>
+        </MotionSection>
       )}
     </div>
   );

@@ -19,8 +19,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   return (
     <div
       className={cn(
-        "border-l border-border-primary p-4 bg-bg-surface/30 hover:bg-bg-surface/50 transition-colors duration-300",
-        accent && "border-brand-primary",
+        'border-l-2 border-border-primary p-4 bg-bg-surface/30 hover:bg-bg-surface/60 hover:-translate-y-0.5 hover:border-brand-primary transition-all duration-200 rounded-r',
+        accent && 'border-brand-primary',
         className
       )}
     >
@@ -28,10 +28,12 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         {label}
       </div>
       <div className="mt-1 flex items-baseline gap-0.5">
-        <span className={cn(
-          "font-outfit text-xl md:text-2xl font-bold tracking-tight",
-          accent ? "text-brand-primary" : "text-text-primary"
-        )}>
+        <span
+          className={cn(
+            'font-outfit text-xl md:text-2xl font-bold tracking-tight',
+            accent ? 'text-brand-primary' : 'text-text-primary'
+          )}
+        >
           {value}
         </span>
         {unit && (

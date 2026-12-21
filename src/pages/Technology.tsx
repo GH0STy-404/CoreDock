@@ -5,6 +5,7 @@ import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
+import { MotionSection, MotionStagger, MotionItem } from '../components/ui/MotionSection';
 import InteractiveDiagram from '../components/InteractiveDiagram';
 
 export const Technology: React.FC = () => {
@@ -46,32 +47,34 @@ export const Technology: React.FC = () => {
       />
 
       {/* Company-wide vs Model-specific pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {pillars.map((pillar) => {
           const Icon = pillar.icon;
           return (
-            <GlassCard key={pillar.title} className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="p-2 rounded bg-brand-primary/10 text-brand-primary">
-                  <Icon className="w-5 h-5" />
+            <MotionItem key={pillar.title} className="h-full">
+              <GlassCard className="space-y-4 h-full">
+                <div className="flex items-center justify-between">
+                  <div className="p-2 rounded bg-brand-primary/10 text-brand-primary">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-mono uppercase text-text-muted">
+                    {pillar.scope}
+                  </span>
                 </div>
-                <span className="text-[10px] font-mono uppercase text-text-muted">
-                  {pillar.scope}
-                </span>
-              </div>
-              <h2 className="font-outfit font-bold text-lg text-text-primary">
-                {pillar.title}
-              </h2>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                {pillar.description}
-              </p>
-            </GlassCard>
+                <h2 className="font-outfit font-bold text-lg text-text-primary">
+                  {pillar.title}
+                </h2>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  {pillar.description}
+                </p>
+              </GlassCard>
+            </MotionItem>
           );
         })}
-      </div>
+      </MotionStagger>
 
       {/* Interactive Mechanical Diagram */}
-      <section className="space-y-6 pt-8 border-t border-border-primary/60">
+      <MotionSection className="space-y-6 pt-8 border-t border-border-primary/60">
         <div>
           <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
             APEX 300 Subsystems
@@ -85,25 +88,27 @@ export const Technology: React.FC = () => {
         </div>
 
         <InteractiveDiagram />
-      </section>
+      </MotionSection>
 
       {/* CTA */}
-      <section className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="font-outfit font-bold text-base text-text-primary">
-            Want to review the full APEX 300 specification sheet?
-          </h3>
-          <p className="text-xs text-text-secondary">
-            View the interactive 3D model, confirmed hardware specs, and target material compatibility.
-          </p>
-        </div>
-        <Link to="/products/apex-300" className="flex-shrink-0">
-          <Button variant="primary" size="sm">
-            <span>Discover APEX 300</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-          </Button>
-        </Link>
-      </section>
+      <MotionSection>
+        <GlassCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="font-outfit font-bold text-base text-text-primary">
+              Want to review the full APEX 300 specification sheet?
+            </h3>
+            <p className="text-xs text-text-secondary">
+              View the interactive 3D model, confirmed hardware specs, and target material compatibility.
+            </p>
+          </div>
+          <Link to="/products/apex-300" className="flex-shrink-0">
+            <Button variant="primary" size="sm">
+              <span>Discover APEX 300</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </GlassCard>
+      </MotionSection>
     </div>
   );
 };

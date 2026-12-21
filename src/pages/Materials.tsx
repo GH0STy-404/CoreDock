@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Search, AlertTriangle } from 'lucide-react';
 import { MATERIALS_DATA } from '../data/materials';
+import { useAppMotion } from '../providers/MotionProvider';
 import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
@@ -10,6 +12,7 @@ export const Materials: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'All' | 'Standard' | 'Engineering' | 'Composite'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Validated Profile' | 'Planned Testing'>('All');
+  const { activeAnimations } = useAppMotion();
 
   const filteredMaterials = MATERIALS_DATA.filter((mat) => {
     const matchesSearch =
@@ -101,9 +104,19 @@ export const Materials: React.FC = () => {
           <p className="text-sm text-text-secondary">No materials match your current filter criteria.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredMaterials.map((mat) => (
-            <GlassCard key={mat.id} className="flex flex-col justify-between h-full space-y-5">
+        <motion.div layout={activeAnimations} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <AnimatePresence mode="popLayout">
+            {filteredMaterials.map((mat) => (
+              <motion.div
+                key={mat.id}
+                layout={activeAnimations}
+                initial={activeAnimations ? { opacity: 0, scale: 0.97 } : false}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={activeAnimations ? { opacity: 0, scale: 0.97 } : undefined}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="h-full"
+              >
+                <GlassCard className="flex flex-col justify-between h-full space-y-5">
               <div className="space-y-4">
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <TechBadge
@@ -158,7 +171,7 @@ export const Materials: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-border-primary/50 space-y-2">
+              <div className="pt-1 space-y-2">
                 <div className="flex flex-wrap gap-1.5">
                   {mat.applications.map((app) => (
                     <span
@@ -173,9 +186,11 @@ export const Materials: React.FC = () => {
                   Compatible machine: {mat.compatibleMachines.join(', ')}
                 </div>
               </div>
-            </GlassCard>
-          ))}
-        </div>
+                </GlassCard>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
     </div>
   );

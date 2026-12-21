@@ -6,6 +6,7 @@ import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
+import { MotionSection, MotionStagger, MotionItem } from '../components/ui/MotionSection';
 
 export const About: React.FC = () => {
   const founders = [
@@ -72,11 +73,11 @@ export const About: React.FC = () => {
       />
 
       {/* Founders */}
-      <section className="space-y-6">
+      <MotionSection className="space-y-6">
         <h2 className="font-outfit text-xl font-bold text-text-primary">Founders</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {founders.map((person) => (
-            <GlassCard key={person.name} className="p-6 flex items-start gap-5">
+            <GlassCard key={person.name} className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 h-full">
               <div className="w-16 h-16 rounded-lg border border-brand-primary/40 bg-brand-primary/10 flex items-center justify-center flex-shrink-0">
                 <span className="font-outfit font-bold text-lg text-brand-primary">
                   {person.initials}
@@ -96,7 +97,7 @@ export const About: React.FC = () => {
             </GlassCard>
           ))}
         </div>
-      </section>
+      </MotionSection>
 
       {/* Real Development Journey */}
       <section className="space-y-6 pt-8 border-t border-border-primary/60">
@@ -109,33 +110,34 @@ export const About: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <MotionStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
           {journeySteps.map((step) => (
-            <div
-              key={step.stage}
-              className="border border-border-primary rounded-lg bg-bg-surface/30 p-5 space-y-2"
-            >
-              <span className="text-xs font-mono font-bold text-brand-primary">{step.stage}</span>
-              <h3 className="font-outfit font-bold text-base text-text-primary">{step.title}</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">{step.detail}</p>
-            </div>
+            <MotionItem key={step.stage} className="h-full">
+              <GlassCard className="p-5 space-y-2 h-full">
+                <span className="text-xs font-mono font-bold text-brand-primary">{step.stage}</span>
+                <h3 className="font-outfit font-bold text-base text-text-primary">{step.title}</h3>
+                <p className="text-xs text-text-secondary leading-relaxed">{step.detail}</p>
+              </GlassCard>
+            </MotionItem>
           ))}
-        </div>
+        </MotionStagger>
       </section>
 
       {/* Location & CTA */}
-      <section className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3 text-xs text-text-secondary">
-          <MapPin className="w-4 h-4 text-brand-primary flex-shrink-0" />
-          <span>Based in {BRAND_CONFIG.headquarters}</span>
-        </div>
-        <Link to="/contact">
-          <Button variant="primary" size="sm">
-            <span>Contact CoreDock Lab</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-          </Button>
-        </Link>
-      </section>
+      <MotionSection>
+        <GlassCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-xs text-text-secondary">
+            <MapPin className="w-4 h-4 text-brand-primary flex-shrink-0" />
+            <span>Based in {BRAND_CONFIG.headquarters}</span>
+          </div>
+          <Link to="/contact">
+            <Button variant="primary" size="sm">
+              <span>Contact CoreDock Lab</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+        </GlassCard>
+      </MotionSection>
     </div>
   );
 };

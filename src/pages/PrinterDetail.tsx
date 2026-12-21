@@ -1,14 +1,18 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, CheckCircle2, ArrowRight } from 'lucide-react';
 import { getPrinterById } from '../services/products';
 import { ProductRecord } from '../types/printer';
 import { getDownloadsForPrinter } from '../services/downloads';
 import { Download as DownloadType } from '../types/download';
+import { useAppMotion } from '../providers/MotionProvider';
 import SEO from '../components/SEO';
 import { Button } from '../components/ui/Button';
 import { TechBadge } from '../components/ui/TechBadge';
 import { MetricCard } from '../components/ui/MetricCard';
+import { GlassCard } from '../components/ui/GlassCard';
+import { MotionSection } from '../components/ui/MotionSection';
 import Skeleton from '../components/ui/Skeleton';
 
 const ModelViewer3D = React.lazy(() => import('../components/ModelViewer3D'));
@@ -19,6 +23,7 @@ export const ProductDetail: React.FC = () => {
   const [downloads, setDownloads] = useState<DownloadType[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState<string>('');
+  const { activeAnimations } = useAppMotion();
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -101,7 +106,7 @@ export const ProductDetail: React.FC = () => {
       />
 
       {/* 1. PRODUCT HERO */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div className="lg:col-span-6 space-y-6">
           <div className="flex flex-wrap gap-2">
             <TechBadge variant="primary">{product.releaseStatus}</TechBadge>
@@ -129,11 +134,11 @@ export const ProductDetail: React.FC = () => {
             <MetricCard label="Kinematics" value="CoreXY" accent />
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link to={product.quoteCta.to}>
               <Button variant="primary" glow>
                 <span>{product.quoteCta.label}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </Link>
             <a href="#spec-sheet">
@@ -144,12 +149,19 @@ export const ProductDetail: React.FC = () => {
 
         {/* Product Gallery */}
         <div className="lg:col-span-6 space-y-3">
-          <div className="aspect-[4/3] rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden flex items-center justify-center">
-            <img
-              src={activeImage || product.heroMedia.posterImage}
-              alt={`${product.name} studio view`}
-              className="w-full h-full object-contain p-4"
-            />
+          <div className="aspect-[3/2] rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={activeImage || product.heroMedia.posterImage}
+                src={activeImage || product.heroMedia.posterImage}
+                alt={`${product.name} studio view`}
+                initial={activeAnimations ? { opacity: 0, scale: 0.99 } : false}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={activeAnimations ? { opacity: 0 } : undefined}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="w-full h-full object-contain p-3"
+              />
+            </AnimatePresence>
           </div>
 
           {galleryImages.length > 1 && (
@@ -159,7 +171,7 @@ export const ProductDetail: React.FC = () => {
                   key={idx}
                   type="button"
                   onClick={() => setActiveImage(imgUrl)}
-                  className={`w-20 h-16 rounded border overflow-hidden bg-bg-surface/50 cursor-pointer transition-colors ${
+                  className={`w-24 h-16 rounded border overflow-hidden bg-bg-surface/50 cursor-pointer transition-colors ${
                     activeImage === imgUrl
                       ? 'border-brand-primary'
                       : 'border-border-primary hover:border-text-secondary'
@@ -168,7 +180,7 @@ export const ProductDetail: React.FC = () => {
                   <img
                     src={imgUrl}
                     alt={`${product.name} angle ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                   />
                 </button>
               ))}
@@ -179,7 +191,7 @@ export const ProductDetail: React.FC = () => {
 
       {/* 2. INTERACTIVE 3D VIEWER */}
       {product.glbUrl && (
-        <section className="space-y-6 pt-10 border-t border-border-primary/60">
+        <MotionSection className="space-y-6 pt-10 border-t border-border-primary/60">
           <div>
             <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
               3D CAD Model
@@ -196,11 +208,11 @@ export const ProductDetail: React.FC = () => {
               alt={`${product.name} interactive 3D viewer`}
             />
           </Suspense>
-        </section>
+        </MotionSection>
       )}
 
       {/* 3. CONFIRMED HARDWARE FEATURES & TARGET MATERIALS */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 border-t border-border-primary/60">
+      <MotionSection className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-10 border-t border-border-primary/60">
         <div className="lg:col-span-7 space-y-4">
           <h2 className="font-outfit text-xl font-bold text-text-primary">
             Confirmed Hardware Architecture
@@ -215,7 +227,7 @@ export const ProductDetail: React.FC = () => {
           </ul>
         </div>
 
-        <div className="lg:col-span-5 border border-border-primary rounded-lg bg-bg-surface/30 p-6 space-y-4">
+        <GlassCard className="lg:col-span-5 space-y-4">
           <h3 className="font-outfit text-base font-bold text-text-primary">
             Target Material Grades
           </h3>
@@ -226,22 +238,22 @@ export const ProductDetail: React.FC = () => {
             {product.materialCompatibility.map((mat) => (
               <span
                 key={mat}
-                className="px-2.5 py-1 rounded border border-border-primary bg-bg-base text-[11px] font-mono text-text-primary"
+                className="px-2.5 py-1 rounded border border-border-primary bg-bg-base text-[11px] font-mono text-text-primary hover:border-brand-primary transition-colors"
               >
                 {mat}
               </span>
             ))}
           </div>
-          <Link to="/materials" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1 pt-2">
+          <Link to="/materials" className="group/link text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1 pt-2">
             <span>View Material Compatibility Matrix</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-1" />
           </Link>
-        </div>
-      </section>
+        </GlassCard>
+      </MotionSection>
 
       {/* 4. SPECIFICATION TABLE */}
-      <section id="spec-sheet" className="space-y-6 pt-10 border-t border-border-primary/60 scroll-mt-20">
-        <div>
+      <MotionSection className="space-y-6 pt-10 border-t border-border-primary/60 scroll-mt-20">
+        <div id="spec-sheet" className="scroll-mt-20">
           <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
             Source of Truth
           </span>
@@ -250,28 +262,34 @@ export const ProductDetail: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 border border-border-primary/70 rounded-lg bg-bg-surface/30 p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 border border-border-primary/70 rounded-lg bg-bg-surface/30 p-4 sm:p-6">
           <div className="divide-y divide-border-primary/40">
             {specRows.slice(0, 8).map((row) => (
-              <div key={row.label} className="flex justify-between gap-4 py-3 text-xs">
+              <div
+                key={row.label}
+                className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 py-3 px-2 -mx-2 rounded text-xs hover:bg-bg-surface/50 transition-colors duration-200"
+              >
                 <span className="font-medium text-text-secondary">{row.label}</span>
-                <span className="font-mono text-text-primary text-right">{row.value}</span>
+                <span className="font-mono text-text-primary sm:text-right">{row.value}</span>
               </div>
             ))}
           </div>
           <div className="divide-y divide-border-primary/40 border-t md:border-t-0 md:border-l border-border-primary/40 md:pl-10">
             {specRows.slice(8).map((row) => (
-              <div key={row.label} className="flex justify-between gap-4 py-3 text-xs">
+              <div
+                key={row.label}
+                className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 py-3 px-2 -mx-2 rounded text-xs hover:bg-bg-surface/50 transition-colors duration-200"
+              >
                 <span className="font-medium text-text-secondary">{row.label}</span>
-                <span className="font-mono text-text-primary text-right">{row.value}</span>
+                <span className="font-mono text-text-primary sm:text-right">{row.value}</span>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </MotionSection>
 
       {/* 5. RESOURCES & DOWNLOADS */}
-      <section id="downloads-section" className="space-y-6 pt-10 border-t border-border-primary/60">
+      <MotionSection className="space-y-6 pt-10 border-t border-border-primary/60">
         <h2 className="font-outfit text-xl font-bold text-text-primary">
           Documentation &amp; Resources
         </h2>
@@ -301,7 +319,7 @@ export const ProductDetail: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="border border-border-primary/70 rounded-lg bg-bg-surface/20 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <GlassCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-sm font-outfit font-semibold text-text-primary">
                 Datasheet, footprint drawing &amp; slicer profiles
@@ -315,9 +333,9 @@ export const ProductDetail: React.FC = () => {
                 Request Technical Info
               </Button>
             </Link>
-          </div>
+          </GlassCard>
         )}
-      </section>
+      </MotionSection>
     </div>
   );
 };
