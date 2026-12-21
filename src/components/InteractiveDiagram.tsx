@@ -35,7 +35,7 @@ const DIAGRAM_PARTS: DiagramPart[] = [
     description:
       'Compact single direct-drive toolhead with an air-cooled 300°C all-metal hotend, designed for reliable extrusion across rigid and flexible filaments.',
     cx: 200,
-    cy: 158
+    cy: 142
   },
   {
     id: 'x-y-motion',
@@ -49,8 +49,8 @@ const DIAGRAM_PARTS: DiagramPart[] = [
     ],
     description:
       'CoreXY kinematics paired with linear guide rails minimize moving gantry mass while maintaining rigid mechanical guidance.',
-    cx: 200,
-    cy: 116
+    cx: 120,
+    cy: 112
   },
   {
     id: 'frame',
@@ -94,7 +94,7 @@ const DIAGRAM_PARTS: DiagramPart[] = [
     ],
     description:
       'Heated build platform rated up to 100°C with automatic bed leveling to streamline repeatable first-layer calibration.',
-    cx: 286,
+    cx: 120,
     cy: 226
   },
   {
