@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, AlertTriangle } from 'lucide-react';
 import { MATERIALS_DATA } from '../data/materials';
 import SEO from '../components/SEO';
 import { SectionTitle } from '../components/ui/SectionTitle';
@@ -8,7 +8,8 @@ import { TechBadge } from '../components/ui/TechBadge';
 
 export const Materials: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<'All' | 'Standard' | 'Engineering' | 'High-Performance'>('All');
+  const [activeCategory, setActiveCategory] = useState<'All' | 'Standard' | 'Engineering' | 'Composite'>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Validated Profile' | 'Planned Testing'>('All');
 
   const filteredMaterials = MATERIALS_DATA.filter((mat) => {
     const matchesSearch =
@@ -17,27 +18,27 @@ export const Materials: React.FC = () => {
       mat.applications.some((app) => app.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesCategory = activeCategory === 'All' || mat.category === activeCategory;
+    const matchesStatus = statusFilter === 'All' || mat.validationStatus === statusFilter;
 
-    return matchesSearch && matchesCategory;
+    return matchesSearch && matchesCategory && matchesStatus;
   });
 
   return (
     <div className="space-y-12">
       <SEO
-        title="Industrial Material Library"
-        description="Filter and search performance parameters for Voxel Dynamics filaments: PLA, ABS, Nylon-CF, PC, and PEEK."
+        title="Materials Lab | CoreDock Lab"
+        description="Explore APEX 300 target material grades within 300°C nozzle and 100°C bed limits, distinguishing validated profiles from planned testing."
       />
 
-      {/* Page Title */}
       <SectionTitle
-        title="Industrial Material Library"
-        tagline="Polymer Science"
-        subtitle="Detailed mechanical properties, thermal deflection, and suitable manufacturing applications for our engineering polymer matrices."
+        title="Materials Compatibility"
+        tagline="Materials Lab"
+        subtitle="Target polymer families for APEX 300 within its 300°C all-metal hotend and 100°C heated bed envelope. Validated profiles are separated from grades scheduled for testing."
       />
 
       {/* Search and Filters */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-bg-surface/30 border border-border-primary/80 rounded p-4 relative z-10">
-        <div className="relative flex items-center bg-bg-base border border-border-primary rounded w-full md:max-w-xs focus-within:border-brand-primary/60 transition-colors">
+      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center bg-bg-surface/30 border border-border-primary/80 rounded-lg p-4">
+        <div className="relative flex items-center bg-bg-base border border-border-primary rounded w-full lg:max-w-xs focus-within:border-brand-primary transition-colors">
           <div className="pl-3 text-text-muted">
             <Search className="w-3.5 h-3.5" />
           </div>
@@ -45,149 +46,137 @@ export const Materials: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search polymers, properties..."
+            placeholder="Search materials or applications..."
+            aria-label="Search materials"
             className="w-full bg-transparent border-none text-text-primary text-xs px-3 py-2.5 focus:outline-none placeholder-text-muted"
           />
         </div>
 
-        <div className="flex gap-2 flex-wrap w-full md:w-auto">
-          {(['All', 'Standard', 'Engineering', 'High-Performance'] as const).map((cat) => (
+        <div className="flex flex-wrap gap-2">
+          {(['All', 'Standard', 'Engineering', 'Composite'] as const).map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1.5 text-[10px] font-outfit tracking-wider uppercase border rounded transition-all duration-200 cursor-pointer ${
+              className={`px-3 py-1.5 text-[10px] font-outfit tracking-wider uppercase border rounded transition-colors cursor-pointer ${
                 activeCategory === cat
-                  ? "bg-brand-primary/10 border-brand-primary text-brand-primary shadow-orange-glow"
-                  : "border-border-primary text-text-muted hover:border-text-secondary hover:text-white"
+                  ? 'bg-brand-primary/10 border-brand-primary text-brand-primary font-semibold'
+                  : 'border-border-primary text-text-muted hover:text-text-primary'
               }`}
             >
               {cat}
             </button>
           ))}
+
+          <span className="hidden sm:inline-block w-[1px] bg-border-primary mx-1" />
+
+          {(['All', 'Validated Profile', 'Planned Testing'] as const).map((status) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => setStatusFilter(status)}
+              className={`px-3 py-1.5 text-[10px] font-outfit tracking-wider uppercase border rounded transition-colors cursor-pointer ${
+                statusFilter === status
+                  ? 'bg-brand-primary text-white border-brand-primary font-semibold'
+                  : 'border-border-primary text-text-muted hover:text-text-primary'
+              }`}
+            >
+              {status === 'All' ? 'All Statuses' : status}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Materials grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {filteredMaterials.map((mat) => (
-          <GlassCard key={mat.id} className="flex flex-col justify-between h-full group">
-            
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <TechBadge
-                  variant={
-                    mat.category === 'High-Performance'
-                      ? 'accent'
-                      : mat.category === 'Engineering'
-                      ? 'primary'
-                      : 'outline'
-                  }
-                >
-                  {mat.category} Matrix
-                </TechBadge>
-                
-                <div className="flex gap-1">
-                  {mat.colorHexList.map((color, i) => (
+      {/* Abrasion & Grade Notice */}
+      <div className="border border-border-primary/80 rounded-lg bg-bg-surface/20 p-4 flex items-start gap-3 text-xs text-text-secondary">
+        <AlertTriangle className="w-4 h-4 text-brand-primary flex-shrink-0 mt-0.5" />
+        <p>
+          Composite filaments (PA-CF, PA-GF) require an abrasion-resistant hardened nozzle. Specific Nylon, ABS, ASA, and PC grades must be matched to the 300°C max nozzle and 100°C max heated bed limits of APEX 300.
+        </p>
+      </div>
+
+      {/* Materials Grid */}
+      {filteredMaterials.length === 0 ? (
+        <div className="text-center py-12 border border-border-primary/60 rounded-lg bg-bg-surface/20">
+          <p className="text-sm text-text-secondary">No materials match your current filter criteria.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {filteredMaterials.map((mat) => (
+            <GlassCard key={mat.id} className="flex flex-col justify-between h-full space-y-5">
+              <div className="space-y-4">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <TechBadge
+                    variant={
+                      mat.category === 'Composite'
+                        ? 'accent'
+                        : mat.category === 'Engineering'
+                        ? 'primary'
+                        : 'outline'
+                    }
+                  >
+                    {mat.category}
+                  </TechBadge>
+
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase border ${
+                      mat.validationStatus === 'Validated Profile'
+                        ? 'border-brand-primary/50 text-brand-primary bg-brand-primary/5'
+                        : 'border-border-primary text-text-muted bg-bg-base/50'
+                    }`}
+                  >
+                    {mat.validationStatus}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 className="font-outfit font-bold text-base text-text-primary">
+                    {mat.name}
+                  </h2>
+                  <p className="text-xs text-text-secondary leading-relaxed mt-2">
+                    {mat.description}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 bg-bg-base/40 border border-border-primary/60 rounded p-3.5 text-xs">
+                  <div>
+                    <span className="text-[9px] font-outfit text-text-muted uppercase block">Nozzle Temp</span>
+                    <span className="font-mono text-text-primary">{mat.nozzleTemp}</span>
+                  </div>
+                  <div>
+                    <span className="text-[9px] font-outfit text-text-muted uppercase block">Bed Temp</span>
+                    <span className="font-mono text-text-primary">{mat.bedTemp}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[9px] font-outfit text-text-muted uppercase block">Chamber &amp; Enclosure</span>
+                    <span className="text-text-secondary">{mat.chamberNote}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[9px] font-outfit text-text-muted uppercase block">Nozzle Requirement</span>
+                    <span className="text-text-secondary">{mat.nozzleRequirement}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-border-primary/50 space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {mat.applications.map((app) => (
                     <span
-                      key={i}
-                      style={{ backgroundColor: color }}
-                      className="w-2.5 h-2.5 rounded-full border border-border-glass"
-                      title="Available filament shade"
-                    />
+                      key={app}
+                      className="px-2 py-0.5 rounded bg-bg-base border border-border-primary/70 text-[10px] text-text-secondary"
+                    >
+                      {app}
+                    </span>
                   ))}
                 </div>
-              </div>
-
-              <h3 className="font-outfit font-bold text-base text-text-primary group-hover:text-brand-primary transition-colors">
-                {mat.name}
-              </h3>
-
-              <p className="text-xs text-text-secondary leading-relaxed mt-2.5 mb-6">
-                {mat.description}
-              </p>
-
-              {/* Sliders */}
-              <div className="space-y-3 mb-6 bg-bg-base/30 border border-border-primary/50 rounded p-4">
-                <span className="text-[9px] font-outfit text-text-muted uppercase tracking-wider block mb-1">
-                  Mechanical Performance Ratings
-                </span>
-                
-                <div>
-                  <div className="flex justify-between text-[10px] text-text-secondary mb-1">
-                    <span>{mat.tensileStrength.label}</span>
-                    <span className="font-mono">{mat.tensileStrength.displayValue}</span>
-                  </div>
-                  <div className="h-1 bg-border-primary/50 rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${mat.tensileStrength.value * 10}%` }}
-                      className="h-full bg-brand-primary"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-[10px] text-text-secondary mb-1">
-                    <span>{mat.flexibility.label}</span>
-                    <span className="font-mono">{mat.flexibility.displayValue}</span>
-                  </div>
-                  <div className="h-1 bg-border-primary/50 rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${mat.flexibility.value * 10}%` }}
-                      className="h-full bg-brand-primary"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-[10px] text-text-secondary mb-1">
-                    <span>Heat Deflection Limit</span>
-                    <span className="font-mono">{mat.thermalProperties.displayValue}</span>
-                  </div>
-                  <div className="h-1 bg-border-primary/50 rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${mat.thermalProperties.value * 10}%` }}
-                      className="h-full bg-brand-primary"
-                    />
-                  </div>
+                <div className="text-[10px] font-mono text-text-muted">
+                  Compatible machine: {mat.compatibleMachines.join(', ')}
                 </div>
               </div>
-
-              {/* Specs */}
-              <div className="grid grid-cols-3 gap-2 border-t border-border-primary/40 pt-4 mb-4 text-[10px] text-text-secondary font-mono">
-                <div>
-                  <span className="text-text-muted block text-[8px] uppercase font-outfit">NOZZLE TEMP</span>
-                  <span>{mat.nozzleTemp}</span>
-                </div>
-                <div>
-                  <span className="text-text-muted block text-[8px] uppercase font-outfit">BED TEMP</span>
-                  <span>{mat.bedTemp}</span>
-                </div>
-                <div>
-                  <span className="text-text-muted block text-[8px] uppercase font-outfit">CHAMBER REQ</span>
-                  <span className="truncate block">{mat.chamberRequirement}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-border-primary/40 pt-4 mt-auto">
-              <span className="text-[8px] font-outfit text-text-muted uppercase tracking-wider block mb-1.5">
-                Recommended Applications:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {mat.applications.map((app) => (
-                  <span
-                    key={app}
-                    className="px-2 py-0.5 rounded bg-bg-surface text-[9px] border border-border-glass text-text-secondary"
-                  >
-                    {app}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-          </GlassCard>
-        ))}
-      </div>
+            </GlassCard>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,21 +1,13 @@
-export interface MaterialProperty {
-  label: string;
-  value: number; // Scale of 1-10 for rating
-  displayValue: string;
-}
-
 export interface Material {
   id: string;
   name: string;
-  category: 'Standard' | 'Engineering' | 'High-Performance';
+  category: 'Standard' | 'Engineering' | 'Composite';
+  validationStatus: 'Planned Testing' | 'Validated Profile';
+  compatibleMachines: string[];
   nozzleTemp: string;
   bedTemp: string;
-  chamberRequirement: string;
-  tensileStrength: MaterialProperty;
-  flexibility: MaterialProperty;
-  impactResistance: MaterialProperty;
-  thermalProperties: MaterialProperty;
+  chamberNote: string;
+  nozzleRequirement: string;
   applications: string[];
   description: string;
-  colorHexList: string[];
 }

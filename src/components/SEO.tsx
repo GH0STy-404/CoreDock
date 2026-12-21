@@ -15,11 +15,11 @@ export const SEO: React.FC<SEOProps> = ({
   canonicalUrl
 }) => {
   useEffect(() => {
-    // 1. Update Title
-    const formattedTitle = `${title} | ${BRAND_CONFIG.companyName} ${BRAND_CONFIG.productLine}`;
+    const formattedTitle = title.includes(BRAND_CONFIG.companyName)
+      ? title
+      : `${title} | ${BRAND_CONFIG.companyName}`;
     document.title = formattedTitle;
 
-    // 2. Update Meta Description
     let metaDescription = document.querySelector("meta[name='description']");
     if (!metaDescription) {
       metaDescription = document.createElement('meta');
@@ -28,7 +28,6 @@ export const SEO: React.FC<SEOProps> = ({
     }
     metaDescription.setAttribute('content', description);
 
-    // 3. Update OpenGraph Tags
     const ogTags = {
       'og:title': formattedTitle,
       'og:description': description,
@@ -46,7 +45,6 @@ export const SEO: React.FC<SEOProps> = ({
       ogTag.setAttribute('content', content);
     });
 
-    // 4. Update Canonical Link
     if (canonicalUrl) {
       let canonicalLink = document.querySelector("link[rel='canonical']");
       if (!canonicalLink) {
@@ -58,7 +56,7 @@ export const SEO: React.FC<SEOProps> = ({
     }
   }, [title, description, ogType, canonicalUrl]);
 
-  return null; // Side-effect only component
+  return null;
 };
 
 export default SEO;

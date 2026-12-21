@@ -3,46 +3,47 @@ import { TranslationKeys } from '../types/translation';
 export const en: TranslationKeys = {
   nav: {
     home: 'Home',
-    printers: 'Systems',
+    printers: 'Products',
     technology: 'Technology',
-    materials: 'Materials Lab',
+    materials: 'Materials',
     applications: 'Applications',
-    about: 'About Us',
-    contact: 'Contact Us',
-    configure: 'Configure System'
+    about: 'About',
+    contact: 'Contact',
+    configure: 'Request a Quote'
   },
   hero: {
-    title: 'Precision Industrial Additive Manufacturing',
-    subtitle: 'Industrial-grade thermal enclosures and water-cooled extrusion gantries engineered for aerospace and defense tolerances.',
-    ctaPrimary: 'Configure System',
-    ctaSecondary: 'Request Quote'
+    title: 'Industrial manufacturing systems.',
+    subtitle:
+      'CoreDock Lab develops industrial machines for professional prototyping, engineering, and manufacturing. Introducing our first industrial CoreXY 3D printer, APEX 300.',
+    ctaPrimary: 'Explore Products',
+    ctaSecondary: 'Discover APEX 300'
   },
   configurator: {
-    title: 'Interactive Gantry Configuration',
-    subtitle: 'Estimate hardware costs and customize your production envelope parameters.',
-    quoteTitle: 'B2B Procurement Quote',
-    priceDisclaimer: 'Estimates do not include facility logistics, localized sales taxes, or service onboarding contracts.',
-    ctaSubmit: 'Request Formal B2B Proposal'
+    title: 'System Configuration',
+    subtitle: 'Review verified hardware specifications and request a quote.',
+    quoteTitle: 'Request a Quote',
+    priceDisclaimer: 'Pricing and delivery schedules are confirmed directly upon technical consultation.',
+    ctaSubmit: 'Submit Enquiry'
   },
   specs: {
     buildVolume: 'Build Volume',
     layerResolution: 'Layer Height',
-    accuracy: 'Positioning Tolerance',
-    nozzleTemp: 'Max Nozzle Temperature',
-    bedTemp: 'Max Bed Temperature',
-    chamberTemp: 'Active Chamber Heating',
-    speed: 'Max Print Speed',
-    motion: 'Motion Architecture',
-    materials: 'Polymer Compatibilities',
-    connectivity: 'System Connectivity',
-    power: 'Power Load Requirements'
+    accuracy: 'Positioning',
+    nozzleTemp: 'Max Nozzle Temp',
+    bedTemp: 'Max Bed Temp',
+    chamberTemp: 'Enclosure',
+    speed: 'Print Speed',
+    motion: 'Motion System',
+    materials: 'Target Materials',
+    connectivity: 'Connectivity',
+    power: 'Power'
   },
   buttons: {
-    requestQuote: 'Request Quote',
-    scheduleDemo: 'Schedule Telemetry Demo',
+    requestQuote: 'Request a Quote',
+    scheduleDemo: 'Request a Demo',
     contactSales: 'Contact Us',
-    downloadSpecs: 'Download Datasheet',
-    exploreRange: 'Explore Catalog',
-    learnMore: 'Learn More'
+    downloadSpecs: 'Resources',
+    exploreRange: 'Explore Products',
+    learnMore: 'Discover APEX 300'
   }
 };

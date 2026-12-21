@@ -1,57 +1,49 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X, Mail, MapPin, Sun, Moon } from 'lucide-react';
-import { useTranslation } from '../providers/LocaleProvider';
 import { useAppTheme } from '../providers/ThemeProvider';
 import { BRAND_CONFIG } from '../config/brand';
 import CanvasBackground from '../components/CanvasBackground';
 
-// Import logo variations
-import logoDark from '../../coredock logo (white).png';  // For dark mode (black backgrounds)
-import logoLight from '../../coredock logo (black).png'; // For light mode (white backgrounds)
+import logoDark from '../../coredock logo (white).png';
+import logoLight from '../../coredock logo (black).png';
 
 interface RootLayoutProps {
   children: React.ReactNode;
 }
 
 export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
-  const { locale, t, setLocale } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const navigation = [
-    { name: t.nav.home, path: '/' },
-    { name: 'Specifications', path: '/specifications' },
-    { name: t.nav.materials, path: '/materials' },
-    { name: t.nav.applications, path: '/applications' },
-    { name: t.nav.about, path: '/about' },
-    { name: t.nav.contact, path: '/contact' }
-  ];
-
-  const handleLocaleToggle = () => {
-    setLocale(locale === 'en' ? 'de' : 'en');
-  };
-
   const { themeMode, toggleTheme } = useAppTheme();
 
-  // Select logo depending on dark/light mode
+  const navigation = [
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    { name: 'Technology', path: '/technology' },
+    { name: 'Materials', path: '/materials' },
+    { name: 'Applications', path: '/applications' },
+    { name: 'About', path: '/about' },
+    { name: 'Support', path: '/support' }
+  ];
+
   const activeLogo = themeMode === 'dark' ? logoDark : logoLight;
 
   return (
     <div className="min-h-screen flex flex-col relative bg-bg-base transition-colors duration-300">
-      
-      {/* Background canvas */}
       <CanvasBackground />
 
       {/* HEADER NAVBAR */}
       <header className="sticky top-0 z-40 w-full bg-glass border-b border-border-glass backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-          
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 select-none group flex-shrink-0">
-            <img 
-              src={activeLogo} 
-              alt="Coredock Lab" 
-              className="h-8 w-auto object-contain transition-all duration-300" 
+          {/* Logo - no hover/click outline, visible keyboard focus */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 select-none group flex-shrink-0 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+          >
+            <img
+              src={activeLogo}
+              alt="CoreDock Lab"
+              className="h-8 w-auto object-contain transition-all duration-300"
             />
             <div className="flex flex-col select-none leading-none">
               <span className="font-outfit font-bold tracking-widest text-text-primary text-xs sm:text-sm uppercase">
@@ -67,17 +59,18 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
             </div>
           </Link>
 
-          {/* DESKTOP NAVIGATION — shown at md (768px+) */}
-          <nav className="hidden md:flex items-center gap-4 lg:gap-5 xl:gap-7">
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-6" aria-label="Main navigation">
             {navigation.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.path === '/'}
                 className={({ isActive }) =>
-                  `text-[10px] lg:text-[11px] font-outfit uppercase tracking-wider transition-all duration-300 relative py-1 whitespace-nowrap ${
+                  `text-[11px] font-outfit uppercase tracking-wider transition-all duration-300 relative py-1 whitespace-nowrap rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
                     isActive
-                      ? "text-brand-primary font-bold"
-                      : "text-text-secondary hover:text-text-primary"
+                      ? 'text-brand-primary font-bold'
+                      : 'text-text-secondary hover:text-text-primary'
                   }`
                 }
               >
@@ -85,7 +78,7 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
                   <>
                     <span>{item.name}</span>
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-brand-primary shadow-orange-glow"></span>
+                      <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-brand-primary"></span>
                     )}
                   </>
                 )}
@@ -93,55 +86,55 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
             ))}
           </nav>
 
-          {/* RIGHT ACTION BARS — desktop only */}
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
-            
-            {/* Theme toggle */}
+          {/* RIGHT ACTION BARS */}
+          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <button
               id="themeToggleBtn"
+              type="button"
               onClick={(e) => toggleTheme(e)}
-              className="p-2 rounded bg-bg-surface/50 border border-border-glass text-text-secondary hover:text-text-primary cursor-pointer transition-colors flex items-center justify-center"
-              title={themeMode === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="p-2 rounded bg-bg-surface/50 border border-border-glass text-text-secondary hover:text-text-primary cursor-pointer transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+              title={themeMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={themeMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {/* Request Datasheet CTA */}
             <Link
               to="/contact"
-              className="px-3 lg:px-4 py-1.5 rounded bg-brand-primary text-white border border-brand-primary font-outfit font-semibold tracking-wide text-[10px] lg:text-xs uppercase hover:bg-transparent hover:text-brand-primary transition-all duration-300 shadow-orange-glow whitespace-nowrap"
+              className="px-4 py-1.5 rounded bg-brand-primary text-white border border-brand-primary font-outfit font-semibold tracking-wide text-xs uppercase hover:bg-transparent hover:text-brand-primary transition-all duration-300 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
             >
-              Request Datasheet
+              Request a Quote
             </Link>
-
           </div>
 
-          {/* MOBILE CONTROLS — shown below md */}
-          <div className="md:hidden flex items-center gap-2 flex-shrink-0">
-            {/* Theme toggle visible on mobile */}
+          {/* MOBILE CONTROLS */}
+          <div className="lg:hidden flex items-center gap-2 flex-shrink-0">
             <button
+              type="button"
               onClick={(e) => toggleTheme(e)}
               className="p-1.5 rounded bg-bg-surface/50 border border-border-glass text-text-secondary hover:text-text-primary cursor-pointer transition-colors flex items-center justify-center"
-              title={themeMode === 'dark' ? "Light Mode" : "Dark Mode"}
+              title={themeMode === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              aria-label={themeMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {/* Hamburger */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-1.5 rounded bg-bg-surface/50 border border-border-glass text-text-secondary cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
-
         </div>
       </header>
 
-      {/* MOBILE DRAWER — shown below md */}
+      {/* MOBILE DRAWER */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 top-16 z-30 bg-bg-base md:hidden flex flex-col p-6 animate-fadeIn overflow-y-auto">
+        <div className="fixed inset-0 top-16 z-30 bg-bg-base lg:hidden flex flex-col p-6 animate-fadeIn overflow-y-auto">
           <div className="flex-grow space-y-1">
             {navigation.map((item) => (
               <Link
@@ -159,9 +152,9 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
             <Link
               to="/contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center py-3 rounded bg-brand-primary text-white font-outfit font-bold text-xs uppercase shadow-orange-glow hover:bg-transparent hover:text-brand-primary border border-brand-primary transition-all"
+              className="block w-full text-center py-3 rounded bg-brand-primary text-white font-outfit font-bold text-xs uppercase hover:bg-transparent hover:text-brand-primary border border-brand-primary transition-all"
             >
-              Request Datasheet
+              Request a Quote
             </Link>
           </div>
         </div>
@@ -174,18 +167,18 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
 
       {/* FOOTER */}
       <footer className="bg-bg-surface border-t border-border-primary pt-12 pb-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-telemetry-nodes opacity-5 pointer-events-none"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10 pb-8 border-b border-border-primary/60">
-            
             {/* Corporate Profile */}
             <div className="space-y-4">
-              <Link to="/" className="flex items-center gap-2.5 select-none group">
-                <img 
-                  src={activeLogo} 
-                  alt="Coredock Lab" 
-                  className="h-8 w-auto object-contain" 
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2.5 select-none group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+              >
+                <img
+                  src={activeLogo}
+                  alt="CoreDock Lab"
+                  className="h-8 w-auto object-contain"
                 />
                 <div className="flex flex-col select-none leading-none">
                   <span className="font-outfit font-bold tracking-widest text-text-primary text-xs uppercase">
@@ -201,72 +194,93 @@ export const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
                 </div>
               </Link>
               <p className="text-xs text-text-secondary leading-relaxed">
-                Industrial-grade additive manufacturing machinery engineered for defense, aerospace, and high-precision production gantries.
+                {BRAND_CONFIG.description}
               </p>
-              <div className="flex items-center gap-2.5 text-text-muted">
-                {BRAND_CONFIG.certifications.map((cert) => (
-                  <span
-                    key={cert.id}
-                    className="px-1.5 py-0.5 rounded border border-border-primary text-[8px] font-outfit font-semibold text-text-muted hover:border-brand-primary hover:text-brand-primary transition-colors cursor-default"
-                    title={cert.desc}
-                  >
-                    {cert.id.toUpperCase()}
-                  </span>
-                ))}
-              </div>
             </div>
 
-            {/* Quick Links */}
+            {/* Navigation */}
             <div>
               <h4 className="text-xs font-outfit font-bold tracking-wider text-text-primary uppercase mb-4">
-                Platform Hierarchy
+                Explore
               </h4>
-              <ul className="space-y-2 text-xs text-text-secondary font-mono">
-                {BRAND_CONFIG.brandHierarchy.slice(0, 2).map((sub) => (
-                  <li key={sub.name} className="flex justify-between items-center pr-4">
-                    <span className={sub.active ? "text-brand-primary" : "text-text-muted"}>
-                      {sub.name}
-                    </span>
-                    <span className="text-[9px] text-text-muted font-sans italic">{sub.desc}</span>
-                  </li>
-                ))}
+              <ul className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs text-text-secondary">
+                <li>
+                  <Link to="/products" className="hover:text-brand-primary transition-colors">
+                    Products
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/products/apex-300" className="hover:text-brand-primary transition-colors">
+                    APEX 300
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/technology" className="hover:text-brand-primary transition-colors">
+                    Technology
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/materials" className="hover:text-brand-primary transition-colors">
+                    Materials
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/applications" className="hover:text-brand-primary transition-colors">
+                    Applications
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/about" className="hover:text-brand-primary transition-colors">
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/support" className="hover:text-brand-primary transition-colors">
+                    Support
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-brand-primary transition-colors">
+                    Request a Quote
+                  </Link>
+                </li>
               </ul>
             </div>
 
-
-
-            {/* Headquarters */}
+            {/* Contact */}
             <div className="space-y-3">
               <h4 className="text-xs font-outfit font-bold tracking-wider text-text-primary uppercase mb-4">
-                Headquarters
+                Contact
               </h4>
               <div className="flex gap-2 text-xs text-text-secondary">
                 <MapPin className="w-4 h-4 text-brand-primary flex-shrink-0" />
-                <span>{BRAND_CONFIG.support.address}</span>
+                <span>{BRAND_CONFIG.contact.address}</span>
               </div>
               <div className="flex gap-2 text-xs text-text-secondary">
                 <Mail className="w-4 h-4 text-brand-primary flex-shrink-0" />
-                <span>{BRAND_CONFIG.support.salesEmail}</span>
+                <a
+                  href={`mailto:${BRAND_CONFIG.contact.email}`}
+                  className="hover:text-brand-primary transition-colors"
+                >
+                  {BRAND_CONFIG.contact.email}
+                </a>
               </div>
             </div>
-
           </div>
 
-          <div className="flex flex-col md:flex-row justify-between items-center text-[10px] text-text-muted gap-4">
-            <div>
-              © {new Date().getFullYear()} {BRAND_CONFIG.companyName} Technologies Ltd. All system telemetry logged.
-            </div>
+          <div className="flex flex-col sm:flex-row justify-between items-center text-[11px] text-text-muted gap-3">
+            <div>© {new Date().getFullYear()} {BRAND_CONFIG.companyName}. All rights reserved.</div>
             <div className="flex gap-4">
-              <span>Privacy Policy</span>
-              <span>Terms of Operations</span>
-              <span>ISO 9001:2015 Registration</span>
-              <span>Standard Warranty: {BRAND_CONFIG.warranty.standardPeriod}</span>
+              <Link to="/contact" className="hover:text-text-primary transition-colors">
+                Enquiry &amp; Privacy Notice
+              </Link>
+              <Link to="/support" className="hover:text-text-primary transition-colors">
+                Support &amp; Resources
+              </Link>
             </div>
           </div>
-
         </div>
       </footer>
-
     </div>
   );
 };

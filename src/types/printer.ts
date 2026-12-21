@@ -1,41 +1,46 @@
 export interface PrinterSpec {
+  technology: string;
+  motionSystem: string;
+  frameAndBody: string;
+  zAxisAndExtrusion: string;
   buildVolume: string;
-  layerResolution: string;
-  positioningAccuracy: string;
   maxNozzleTemp: string;
   maxBedTemp: string;
-  maxChamberTemp: string;
+  enclosure: string;
+  bedLeveling: string;
+  filamentSensor: string;
+  airFiltration: string;
   printSpeed: string;
-  motionSystem: string;
-  supportedMaterials: string[];
-  connectivity: string;
-  powerRequirements: string;
+  layerHeight: string;
+  dimensionsAndWeight: string;
+  powerAndConnectivity: string;
+  slicerAndNozzle: string;
 }
 
-export interface ConfiguratorOption {
+export interface ProductRecord {
   id: string;
+  slug: string;
   name: string;
-  priceModifier: number;
-  description?: string;
-}
-
-export interface ConfiguratorCategory {
-  id: string;
-  name: string;
-  options: ConfiguratorOption[];
-}
-
-export interface Printer {
-  id: string;
-  name: string;
+  category: 'Industrial FDM / CoreXY' | 'Large-Format FDM' | 'Resin 3D Printing' | 'Laser Systems';
+  releaseStatus: 'First Release' | 'Available' | 'Planned';
   tagline: string;
   description: string;
-  image: string;
-  detailsImage?: string;
+  heroMedia: {
+    posterImage: string;
+    detailImage?: string;
+    videoWebm?: string;
+    videoMp4?: string;
+  };
+  glbUrl?: string;
   specs: PrinterSpec;
-  basePrice: number;
   features: string[];
-  certificationIds: string[];
-  configurator: ConfiguratorCategory[];
-  downloads: string[]; // Download IDs
+  materialCompatibility: string[];
+  downloads: string[];
+  quoteCta: {
+    label: string;
+    to: string;
+  };
 }
+
+// Alias for backwards compatibility with existing imports
+export type Printer = ProductRecord;

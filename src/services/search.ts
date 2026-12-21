@@ -1,6 +1,7 @@
 import { PRINTERS_DATA } from '../data/printers';
 import { MATERIALS_DATA } from '../data/materials';
 import { APPLICATIONS_DATA } from '../data/applications';
+import { getDownloads } from './downloads';
 
 export interface SearchResultItem {
   id: string;
@@ -8,72 +9,77 @@ export interface SearchResultItem {
   title: string;
   subtitle: string;
   url: string;
-  details?: string;
 }
 
+export type SearchResult = SearchResultItem;
+
 export const searchSite = async (query: string): Promise<SearchResultItem[]> => {
-  if (!query || query.trim() === '') return [];
-  
+  if (!query || query.trim().length < 2) return [];
+
   const q = query.toLowerCase().trim();
   const results: SearchResultItem[] = [];
 
-  // 1. Search printers
-  PRINTERS_DATA.forEach((printer) => {
+  PRINTERS_DATA.forEach((p) => {
     if (
-      printer.name.toLowerCase().includes(q) ||
-      printer.tagline.toLowerCase().includes(q) ||
-      printer.description.toLowerCase().includes(q) ||
-      printer.features.some((f) => f.toLowerCase().includes(q))
+      p.name.toLowerCase().includes(q) ||
+      p.tagline.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q)
     ) {
       results.push({
-        id: printer.id,
+        id: p.id,
         type: 'printer',
-        title: printer.name,
-        subtitle: printer.tagline,
-        url: `/printers/${printer.id}`,
-        details: printer.description
+        title: p.name,
+        subtitle: p.tagline,
+        url: `/products/${p.slug}`
       });
     }
   });
 
-  // 2. Search materials
-  MATERIALS_DATA.forEach((material) => {
+  MATERIALS_DATA.forEach((m) => {
     if (
-      material.name.toLowerCase().includes(q) ||
-      material.description.toLowerCase().includes(q) ||
-      material.applications.some((a) => a.toLowerCase().includes(q))
+      m.name.toLowerCase().includes(q) ||
+      m.category.toLowerCase().includes(q) ||
+      m.description.toLowerCase().includes(q)
     ) {
       results.push({
-        id: material.id,
+        id: m.id,
         type: 'material',
-        title: material.name,
-        subtitle: `${material.category} Material`,
-        url: `/materials`,
-        details: material.description
+        title: m.name,
+        subtitle: `${m.category} • ${m.validationStatus}`,
+        url: `/materials`
       });
     }
   });
 
-  // 3. Search applications
-  APPLICATIONS_DATA.forEach((app) => {
+  APPLICATIONS_DATA.forEach((a) => {
     if (
-      app.title.toLowerCase().includes(q) ||
-      app.description.toLowerCase().includes(q) ||
-      app.industry.toLowerCase().includes(q) ||
-      app.partDetails.materialUsed.toLowerCase().includes(q)
+      a.title.toLowerCase().includes(q) ||
+      a.category.toLowerCase().includes(q) ||
+      a.sampleSpecs.material.toLowerCase().includes(q) ||
+      a.description.toLowerCase().includes(q)
     ) {
       results.push({
-        id: app.id,
+        id: a.id,
         type: 'application',
-        title: app.title,
-        subtitle: `${app.industry} - ${app.partDetails.materialUsed}`,
-        url: `/applications`,
-        details: app.description
+        title: a.title,
+        subtitle: `${a.category} • ${a.sampleSpecs.material}`,
+        url: `/applications`
       });
     }
   });
 
+  const allDownloads = await getDownloads();
+  allDownloads.forEach((d) => {
+    if (d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)) {
+      results.push({
+        id: d.id,
+        type: 'download',
+        title: d.name,
+        subtitle: `${d.category} • ${d.fileSize}`,
+        url: `/support`
+      });
+    }
+  });
 
-
-  return results.slice(0, 10); // Return top 10 matches
+  return results;
 };

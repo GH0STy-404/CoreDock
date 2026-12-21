@@ -1,330 +1,342 @@
-import React, { useState } from 'react';
-import { CheckCircle, Award } from 'lucide-react';
+import React, { Suspense } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Layers, Cpu, Wrench } from 'lucide-react';
 import { BRAND_CONFIG } from '../config/brand';
+import { PRODUCTS_DATA } from '../data/printers';
+import { MATERIALS_DATA } from '../data/materials';
+import { APPLICATIONS_DATA } from '../data/applications';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button';
-import AnimatedCounter from '../components/ui/AnimatedCounter';
-import InteractiveDiagram from '../components/InteractiveDiagram';
 import TechBadge from '../components/ui/TechBadge';
-import { MATERIALS_DATA } from '../data/materials';
+import InteractiveDiagram from '../components/InteractiveDiagram';
+import { Skeleton } from '../components/ui/Skeleton';
+
+const ModelViewer3D = React.lazy(() => import('../components/ModelViewer3D'));
 
 export const Home: React.FC = () => {
-  // Inquiry form states
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [company, setCompany] = useState('');
-  const [city, setCity] = useState('');
-  const [notes, setNotes] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const apex300 = PRODUCTS_DATA[0];
 
-  const handleLeadSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !name || !phone || !company) return;
-
-    console.log('Hero Lead Captured:', { name, email, phone, company, city, notes });
-    setSubmitted(true);
-    
-    setTimeout(() => {
-      setSubmitted(false);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setCompany('');
-      setCity('');
-      setNotes('');
-    }, 4000);
-  };
-
-  const credibilityStats = [
-    { value: 150, suffix: '+', label: 'Industrial Gantries Deployed' },
-    { value: 12000, suffix: '+', label: 'Validated Composite Parts' },
-    { value: 99.98, suffix: '%', label: 'System Uptime Rating', decimals: 2 }
-  ];
-
-  const partnerLogos = [
-    { name: 'Space Aerospace Labs', label: 'Spaceflight Supplier' },
-    { name: 'National Automotive Group', label: 'Tooling Partner' },
-    { name: 'Advanced Robotics Lab', label: 'Automation Integrator' },
-    { name: 'Institute of Materials Research', label: 'Polymer Certification' }
+  const featuredSpecs = [
+    { label: 'Build Volume', value: '300 × 300 × 350 mm' },
+    { label: 'Max Nozzle', value: '300°C' },
+    { label: 'Max Bed', value: '100°C' },
+    { label: 'Architecture', value: 'CoreXY' }
   ];
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-20">
       <SEO
-        title="Industrial Additive Manufacturing Systems"
-        description="Voxel Dynamics manufactures high-precision industrial 3D printers and carbon-fiber gantry systems. 99.9% operational uptime."
+        title="CoreDock Lab | Industrial Manufacturing Systems"
+        description="CoreDock Lab develops industrial machines for professional prototyping, engineering, and manufacturing. Introducing APEX 300, our first industrial CoreXY 3D printer."
       />
 
-      {/* 1. HERO FOLD & LEAD CAPTURE (2-Column high-conversion layout) */}
-      <section className="relative pt-6 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
-          {/* Left Column: value prop & stats (7 Cols) */}
-          <div className="md:col-span-7 space-y-5">
-            {/* System Status Tag */}
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded border border-brand-primary/20 bg-brand-primary/5 text-brand-primary font-outfit font-semibold text-[10px] tracking-wider uppercase flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5" />
-                <span>COREDOCK APEX-300 PROTOTYPE VALIDATED</span>
-              </span>
+      {/* 1. BRAND HERO & FEATURED PRODUCT */}
+      <section className="pt-4 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left: Manufacturer Headline & Copy (approx 45%) */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-brand-primary/30 bg-brand-primary/5 text-brand-primary text-[11px] font-outfit font-semibold tracking-wider uppercase">
+              <span>Introducing APEX 300</span>
             </div>
 
-            {/* Core Value Statement */}
-            <h1 className="font-outfit font-bold text-3xl md:text-4xl lg:text-5xl tracking-tight leading-tight text-text-primary">
-              High-Precision CNC-Grade <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-primary to-brand-accent">
-                Additive Manufacturing Gantries
-              </span>
-            </h1>
+            <div className="space-y-2">
+              <h1 className="font-outfit font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.1] text-text-primary">
+                Industrial manufacturing systems.
+              </h1>
+              <p className="font-outfit font-semibold text-xl sm:text-2xl text-brand-primary">
+                Engineered for production.
+              </p>
+            </div>
 
-            <p className="text-text-secondary text-sm max-w-xl leading-relaxed">
-              Voxel Dynamics designs and builds high-stability thermoplastic extrusion platforms engineered for aerospace components, carbon-fiber composite tooling, and high-precision prototyping laboratories.
+            <p className="text-text-secondary text-sm leading-relaxed">
+              CoreDock Lab develops industrial machines for professional prototyping, engineering and manufacturing. Introducing our first industrial CoreXY 3D printer, APEX 300.
             </p>
 
-            {/* Credibility Stats counters */}
-            <div className="grid grid-cols-3 gap-4 border-y border-border-primary/40 py-5 max-w-xl">
-              {credibilityStats.map((stat, i) => (
-                <div key={i} className="text-left border-l border-border-primary/60 pl-3 first:border-l-0 first:pl-0">
-                  <div className="text-xl sm:text-2xl font-black text-brand-primary font-outfit flex items-baseline">
-                    <AnimatedCounter
-                      end={stat.value}
-                      suffix={stat.suffix}
-                      decimals={stat.decimals || 0}
-                    />
+            {/* CTAs */}
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link to="/products">
+                <Button variant="primary" glow className="px-5 py-2.5 text-xs">
+                  <span>Explore Products</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                </Button>
+              </Link>
+              <Link to="/products/apex-300">
+                <Button variant="outline" className="px-5 py-2.5 text-xs">
+                  Discover APEX 300
+                </Button>
+              </Link>
+            </div>
+
+            {/* Featured APEX 300 Spec Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-border-primary/60">
+              {featuredSpecs.map((spec) => (
+                <div key={spec.label} className="space-y-0.5">
+                  <div className="text-[10px] font-outfit uppercase tracking-wider text-text-muted">
+                    {spec.label}
                   </div>
-                  <div className="text-[9px] text-text-secondary font-outfit uppercase tracking-wider mt-1.5 leading-snug">
-                    {stat.label}
+                  <div className="text-xs font-mono font-semibold text-text-primary">
+                    {spec.value}
                   </div>
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* Key capabilities list */}
-            <div className="space-y-2.5 text-xs text-text-secondary max-w-lg">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-brand-primary flex-shrink-0" />
-                <span>Closed-loop servo feedback for sub-50µm gantry positioning.</span>
+          {/* Right: Featured Product Render (approx 55%) */}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-lg border border-border-glass bg-bg-surface/60 overflow-hidden shadow-orange-glow">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-border-primary/60 bg-bg-base/70">
+                <span className="text-[11px] font-outfit font-semibold uppercase tracking-wider text-text-primary">
+                  Introducing APEX 300 — First Release
+                </span>
+                <span className="text-[10px] font-mono text-brand-primary uppercase">
+                  Industrial CoreXY
+                </span>
               </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-brand-primary flex-shrink-0" />
-                <span>350°C liquid-cooled toolhead for printing Nylon, CF, and PC.</span>
+              <div className="aspect-[16/10] bg-bg-base/50 flex items-center justify-center overflow-hidden">
+                <img
+                  src={apex300.heroMedia.posterImage}
+                  alt="CoreDock Lab APEX 300 Industrial CoreXY 3D Printer"
+                  className="w-full h-full object-contain p-4"
+                />
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Right Column: Embedded lead-capture inquiry form (5 Cols) */}
-          <div className="md:col-span-5">
-            <div className="w-full bg-glass rounded border border-border-glass p-6 relative shadow-orange-glow overflow-hidden">
-              <div className="absolute inset-0 bg-telemetry-nodes opacity-15 pointer-events-none"></div>
+      {/* 2. PRODUCT LINEUP (APEX 300 + UNDERSTATED FUTURE TEASER) */}
+      <section className="space-y-8 pt-8 border-t border-border-primary/60">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
+              Machine Portfolio
+            </span>
+            <h2 className="font-outfit text-2xl font-bold text-text-primary">
+              Current &amp; Planned Systems
+            </h2>
+          </div>
+          <Link to="/products" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
+            <span>View Full Catalog</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
-              <div className="text-[10px] font-outfit tracking-wider text-brand-primary uppercase mb-2">
-                // SPECIFICATION REQUEST
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Primary First-Release Card: APEX 300 */}
+          <div className="lg:col-span-7 border border-border-primary rounded-lg bg-bg-surface/40 p-6 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <TechBadge variant="primary">{apex300.releaseStatus}</TechBadge>
+                <span className="text-[11px] font-mono text-text-muted">{apex300.category}</span>
               </div>
-              <h3 className="font-outfit text-base font-bold text-text-primary mb-4 uppercase tracking-wide">
-                Get Expert Proposal &amp; Quote
+              <div>
+                <h3 className="font-outfit text-xl font-bold text-text-primary">{apex300.name}</h3>
+                <p className="text-xs text-text-secondary mt-2 leading-relaxed">
+                  {apex300.description}
+                </p>
+              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                {apex300.features.slice(0, 4).map((feat) => (
+                  <li key={feat} className="flex items-start gap-2 text-xs text-text-secondary">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-brand-primary flex-shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-4 border-t border-border-primary/50">
+              <Link to="/products/apex-300">
+                <Button variant="primary" size="sm">
+                  Discover APEX 300
+                </Button>
+              </Link>
+              <Link to={apex300.quoteCta.to}>
+                <Button variant="outline" size="sm">
+                  Request a Quote
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Understated Future-Machine Teaser */}
+          <div className="lg:col-span-5 border border-border-primary/80 border-dashed rounded-lg bg-bg-surface/20 p-6 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <TechBadge variant="outline">Future Machines Planned</TechBadge>
+              <h3 className="font-outfit text-lg font-bold text-text-primary">
+                Expanding the CoreDock Portfolio
               </h3>
-
-              <form onSubmit={handleLeadSubmit} className="space-y-4 relative z-10">
-                <div>
-                  <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Capt. James Miller"
-                    className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors placeholder:text-text-muted"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                      Corporate Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@company.com"
-                      className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors placeholder:text-text-muted"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 90000 00000"
-                      className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors placeholder:text-text-muted"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                      Company Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder="e.g. Lockheed Martin India"
-                      className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors placeholder:text-text-muted"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                      City / Location
-                    </label>
-                    <input
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="e.g. Bengaluru"
-                      className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors placeholder:text-text-muted"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[9px] font-outfit text-text-secondary uppercase block mb-1 font-semibold">
-                    Filament Material Targeted
-                  </label>
-                  <select
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full bg-bg-base border border-border-primary rounded px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-primary transition-colors cursor-pointer"
-                  >
-                    <option value="" className="bg-bg-surface text-text-primary">Select Material Group...</option>
-                    <option value="carbon-nylon" className="bg-bg-surface text-text-primary">Carbon-Fiber Reinforced Nylon</option>
-                    <option value="polycarbonate" className="bg-bg-surface text-text-primary">High-Temp Polycarbonate</option>
-                    <option value="abs-asa" className="bg-bg-surface text-text-primary">ABS / ASA weathering polymers</option>
-                    <option value="pla-tpu" className="bg-bg-surface text-text-primary">Standard PLA / TPU elastomeric</option>
-                  </select>
-                </div>
-
-                {submitted ? (
-                  <div className="bg-brand-primary/10 border border-brand-primary text-brand-primary rounded p-3 text-[10px] text-center font-semibold font-outfit tracking-wide flex items-center justify-center gap-1.5">
-                    <span>✓ INQUIRY DISPATCHED. SALES ASSIGNED.</span>
-                  </div>
-                ) : (
-                  <Button type="submit" variant="primary" glow className="w-full py-2.5 justify-center gap-1.5">
-                    <span>Request Proposal Package</span>
-                  </Button>
-                )}
-              </form>
+              <p className="text-xs text-text-secondary leading-relaxed">
+                CoreDock Lab is architected as a multi-machine industrial platform. Additional manufacturing categories are planned after APEX 300:
+              </p>
+              <ul className="space-y-2.5 text-xs text-text-secondary">
+                {BRAND_CONFIG.futureDirections.map((dir) => (
+                  <li key={dir.id} className="flex items-start gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-primary mt-1.5 flex-shrink-0" />
+                    <span>
+                      <strong className="text-text-primary font-medium">{dir.title}:</strong> {dir.description}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="pt-4 border-t border-border-primary/50">
+              <Link to="/contact?type=consultation" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+                <span>Register interest for future system updates</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. REPUTATION GRID LOGOS */}
-      <section className="border-y border-border-primary/60 py-6 bg-bg-surface/10">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <span className="text-[9px] font-outfit font-semibold tracking-wider text-text-muted uppercase block mb-5">
-            Proven Industrial Deployments
-          </span>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
-            {partnerLogos.map((partner, index) => (
-              <div
-                key={index}
-                className="p-3.5 rounded border border-border-glass bg-bg-surface/30 hover:border-brand-primary/30 transition-all duration-200 select-none group"
-              >
-                <div className="font-outfit font-bold text-xs text-text-secondary group-hover:text-text-primary transition-colors">
-                  {partner.name}
-                </div>
-                <div className="text-[8px] font-mono text-text-muted uppercase tracking-wide mt-1">
-                  {partner.label}
-                </div>
-              </div>
-            ))}
+      {/* 3. EXPLORE APEX 300 IN 3D PREVIEW */}
+      <section className="space-y-6 pt-8 border-t border-border-primary/60">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
+              Interactive CAD Inspection
+            </span>
+            <h2 className="font-outfit text-2xl font-bold text-text-primary">
+              Explore APEX 300 in 3D
+            </h2>
+            <p className="text-xs text-text-secondary mt-1 max-w-xl">
+              Load the interactive 3D model to inspect the enclosure, proportions, and presets from any angle.
+            </p>
           </div>
+          <Link to="/products/apex-300" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
+            <span>Full Specifications</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
+
+        <Suspense fallback={<Skeleton height={400} className="w-full" />}>
+          <ModelViewer3D
+            glbUrl={apex300.glbUrl || '/models/apex-300.glb'}
+            posterImage={apex300.heroMedia.posterImage}
+            alt="APEX 300 Interactive 3D Model"
+          />
+        </Suspense>
       </section>
 
-      {/* 3. INTERACTIVE BLUEPRINT SCHEMATIC (Why is it better?) */}
-      <section className="space-y-8">
-        <div className="text-center">
-          <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase mb-1 block">
-            System Architecture
-          </span>
-          <h2 className="font-outfit text-2xl font-bold uppercase text-text-primary">
-            Mechanical Integration Outline
-          </h2>
-          <p className="mt-2 text-text-secondary text-xs max-w-xl mx-auto leading-relaxed">
-            Toggle node coordinates on the blueprint below to review mechanical components, tolerances, and active hotend assemblies.
-          </p>
+      {/* 4. ENGINEERING TECHNOLOGY */}
+      <section className="space-y-8 pt-8 border-t border-border-primary/60">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase block mb-1">
+              Engineering Architecture
+            </span>
+            <h2 className="font-outfit text-2xl font-bold text-text-primary">
+              Mechanical Subsystems
+            </h2>
+            <p className="text-xs text-text-secondary mt-1 max-w-xl">
+              Select a subsystem on the schematic to inspect the verified mechanical modules of APEX 300.
+            </p>
+          </div>
+          <Link to="/technology" className="text-xs font-outfit font-semibold text-brand-primary hover:underline flex items-center gap-1">
+            <span>Explore Technology</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <InteractiveDiagram />
       </section>
 
-      {/* 4. VALIDATED MATERIAL MATRIX PREVIEW */}
-      <section className="space-y-8">
-        <div className="text-center">
-          <span className="font-outfit text-xs font-semibold tracking-wide text-brand-primary uppercase mb-1 block">
-            Validated Polymers
-          </span>
-          <h2 className="font-outfit text-2xl font-bold uppercase text-text-primary">
-            Tested Filament Matrix
-          </h2>
-          <p className="mt-2 text-text-secondary text-xs max-w-xl mx-auto leading-relaxed">
-            The Apex-300 gantry is tested and optimized to extrude engineering materials with high dimensional accuracy.
-          </p>
+      {/* 5. MATERIALS & APPLICATIONS */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-8 border-t border-border-primary/60">
+        {/* Materials Preview */}
+        <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-brand-primary">
+              <Layers className="w-4 h-4" />
+              <span className="font-outfit text-xs font-semibold uppercase tracking-wider">Materials Lab</span>
+            </div>
+            <h3 className="font-outfit text-xl font-bold text-text-primary">
+              APEX 300 Target Material Grades
+            </h3>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              Compatible polymers within APEX 300’s 300°C nozzle and 100°C heated bed limits, clearly separating validated profiles from planned testing.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {MATERIALS_DATA.map((mat) => (
+                <span
+                  key={mat.id}
+                  className="px-2.5 py-1 rounded border border-border-primary bg-bg-base text-[11px] font-mono text-text-primary"
+                >
+                  {mat.name.split(' (')[0]}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="pt-4 border-t border-border-primary/50">
+            <Link to="/materials" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+              <span>Explore Material Compatibility</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {MATERIALS_DATA.slice(0, 3).map((mat) => (
-            <div
-              key={mat.id}
-              className="border border-border-primary rounded bg-bg-surface/30 p-5 space-y-4 hover:border-brand-primary/40 transition-colors"
-            >
-              <div className="flex justify-between items-center">
-                <TechBadge variant="primary">{mat.category}</TechBadge>
-                <span className="text-[9px] font-mono text-text-muted">MAX {mat.nozzleTemp}</span>
-              </div>
-              <h3 className="font-outfit text-base font-bold text-text-primary">{mat.name}</h3>
-              <p className="text-[11px] text-text-secondary leading-relaxed">{mat.description}</p>
-              <div className="text-[10px] text-text-muted font-sans border-t border-border-primary/40 pt-3">
-                <span className="font-semibold text-text-secondary">Deflection:</span> {mat.thermalProperties.displayValue}
-              </div>
+        {/* Applications Preview */}
+        <div className="border border-border-primary rounded-lg bg-bg-surface/30 p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-brand-primary">
+              <Wrench className="w-4 h-4" />
+              <span className="font-outfit text-xs font-semibold uppercase tracking-wider">Industrial Applications</span>
             </div>
-          ))}
+            <h3 className="font-outfit text-xl font-bold text-text-primary">
+              Practical Workshop &amp; Engineering Use Cases
+            </h3>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              Designed for jigs and fixtures, engineering prototypes, functional parts, robotics tooling, educational labs, and small-batch manufacturing.
+            </p>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {APPLICATIONS_DATA.slice(0, 6).map((app) => (
+                <div
+                  key={app.id}
+                  className="px-2.5 py-1.5 rounded border border-border-primary/70 bg-bg-base text-[11px] text-text-secondary"
+                >
+                  {app.category}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="pt-4 border-t border-border-primary/50">
+            <Link to="/applications" className="text-xs font-outfit font-semibold text-brand-primary hover:underline inline-flex items-center gap-1.5">
+              <span>View Applications</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 5. FUTURE ROADMAP AND B2B INTEGRATION */}
-      <section className="bg-glass border border-border-glass rounded-lg p-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-telemetry-nodes opacity-5 pointer-events-none"></div>
+      {/* 6. COMPANY DEVELOPMENT & CONTACT CTA */}
+      <section className="border border-border-glass bg-glass rounded-lg p-6 sm:p-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-8 space-y-3">
-            <span className="px-2 py-0.5 rounded border border-brand-primary/20 text-brand-primary font-outfit text-[9px] tracking-wide uppercase bg-brand-primary/5">
-              Production Gantry Roadmap
-            </span>
-            <h3 className="font-outfit text-lg font-bold text-text-primary uppercase">
-              {BRAND_CONFIG.companyName} Fleet Management Ecosystem
-            </h3>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              We design all hardware configurations to integrate with corporate software backplanes. Apex gantry models are prepared out of the box for secure local APIs, dealer networks, service SLAs, and fleet scheduling dashboards.
+            <div className="flex items-center gap-2 text-brand-primary">
+              <Cpu className="w-4 h-4" />
+              <span className="font-outfit text-xs font-semibold uppercase tracking-wider">
+                CoreDock Lab — {BRAND_CONFIG.headquarters}
+              </span>
+            </div>
+            <h2 className="font-outfit text-xl sm:text-2xl font-bold text-text-primary">
+              Built from concept and CAD to welded frame and testing
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+              Learn about our engineering development process, meet the founders, or get in touch for a quote, demonstration, or technical consultation on APEX 300.
             </p>
           </div>
-          <div className="md:col-span-4 flex md:justify-end">
-            <a href="#spec-sheet" className="w-full md:w-auto">
-              <Button variant="outline" className="w-full md:w-auto text-xs py-2">
-                Inquire Enterprise Support
+          <div className="md:col-span-4 flex flex-wrap md:justify-end gap-3">
+            <Link to="/about">
+              <Button variant="outline" size="sm">
+                About CoreDock Lab
               </Button>
-            </a>
+            </Link>
+            <Link to="/contact">
+              <Button variant="primary" size="sm" glow>
+                Request a Quote
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

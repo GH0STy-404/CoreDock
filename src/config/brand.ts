@@ -1,35 +1,41 @@
 export const BRAND_CONFIG = {
-  companyName: 'Coredock Lab',
-  productLine: 'Apex Series',
-  tagline: 'Precision Industrial Additive Manufacturing Systems',
-  foundedYear: 2022,
-  headquarters: 'Bengaluru, India',
-  certifications: [
-    { id: 'iso9001', name: 'ISO 9001:2015 Certified', desc: 'Quality Management Systems' },
-    { id: 'ce', name: 'CE Compliant', desc: 'European Safety & Health Conformity' },
-    { id: 'rohs', name: 'RoHS Directive', desc: 'Restriction of Hazardous Substances' }
-  ],
-  support: {
-    email: 'support@coredocklab.com',
+  companyName: 'CoreDock Lab',
+  featuredProduct: 'APEX 300',
+  tagline: 'Industrial Manufacturing Systems',
+  subTagline: 'Engineered for Production',
+  headquarters: 'Ahmedabad, Gujarat, India',
+  description:
+    'CoreDock Lab is an Indian industrial machinery company focused on developing advanced manufacturing systems for professional prototyping, engineering, and production.',
+  contact: {
+    email: 'contact@coredocklab.com',
     salesEmail: 'sales@coredocklab.com',
-    phone: '+91 (80) 4900-3400',
-    hours: 'Monday - Friday, 09:00 - 18:00 (IST)',
-    address: 'Coredock Lab Research Park, Phase 1, Whitefield, Bengaluru, India'
+    hours: 'Monday – Friday, 09:30 – 18:30 (IST)',
+    address: 'Ahmedabad, Gujarat, India'
   },
-  socials: {
-    linkedin: 'https://linkedin.com/company/coredocklab',
-    twitter: 'https://twitter.com/coredocklab',
-    youtube: 'https://youtube.com/c/coredocklab',
-    github: 'https://github.com/coredocklab'
-  },
-  brandHierarchy: [
-    { name: 'Apex Series', desc: 'Industrial 3D Printers', active: true },
-    { name: 'Materials Lab', desc: 'Engineering Polymer Development', active: false },
-    { name: 'Coredock Cloud', desc: 'Additive Manufacturing Fleet Management', active: false }
+  enquiryTypes: [
+    { value: 'purchase', label: 'Purchase Enquiry' },
+    { value: 'demo', label: 'Request a Demo' },
+    { value: 'consultation', label: 'Technical Consultation' },
+    { value: 'dealership', label: 'Dealership / Partnership' }
   ],
-  warranty: {
-    standardPeriod: '1 Year Industrial Warranty',
-    extendedOptions: 'Available up to 3 Years',
-    onSiteService: '48-hour SLA for critical systems'
-  }
+  futureDirections: [
+    {
+      id: 'large-format-fdm',
+      category: 'Large-Format FDM',
+      title: 'Large-Format Industrial FDM Printers',
+      description: 'Expanded build-volume extrusion systems for oversized tooling, fixtures, and industrial production parts.'
+    },
+    {
+      id: 'resin-systems',
+      category: 'Resin 3D Printing',
+      title: 'Industrial Resin 3D Printing Systems',
+      description: 'High-detail photopolymer systems planned for precision engineering and functional end-use components.'
+    },
+    {
+      id: 'laser-engraving',
+      category: 'Laser Systems',
+      title: 'Industrial Laser Engraving Machines',
+      description: 'Precision marking and engraving hardware designed for workshop and manufacturing integration.'
+    }
+  ]
 };

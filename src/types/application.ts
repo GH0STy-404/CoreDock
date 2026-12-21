@@ -1,20 +1,25 @@
+export type ApplicationCategory =
+  | 'Jigs & Fixtures'
+  | 'Product Development'
+  | 'Functional Parts'
+  | 'Robotics & Automation'
+  | 'Educational Labs'
+  | 'Small-Batch Manufacturing';
+
 export interface Application {
   id: string;
   title: string;
-  industry: 'Aerospace' | 'Automotive' | 'Medical' | 'Engineering' | 'Manufacturing' | 'Robotics';
+  category: ApplicationCategory;
   description: string;
-  partDetails: {
-    materialUsed: string;
-    printerUsed: string;
+  sampleSpecs: {
+    machine: string;
+    material: string;
+    printDuration: string;
+    layerHeight: string;
+    weight: string;
     dimensions: string;
-    strengthRating?: string;
+    isVerifiedSample: boolean;
   };
-  metrics: {
-    leadTimeReduction: string;
-    costReduction: string;
-    weightSavings?: string;
-  };
-  image: string;
-  keyChallenge: string;
-  solutionOutcome: string;
+  useCaseFocus: string;
+  engineeringNotes: string;
 }
